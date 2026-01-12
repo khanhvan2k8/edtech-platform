@@ -48,29 +48,29 @@ function LoginForm() {
 
                 <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
                     {error && (
-                        <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-center text-sm">
-                            {error}
+                        <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-center text-sm font-medium animate-shake">
+                            ⚠️ {error}
                         </div>
                     )}
 
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1">Email đăng nhập</label>
                             <input
                                 type="email"
                                 required
-                                className="appearance-none rounded-lg relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
-                                placeholder="example@gmail.com"
+                                className="appearance-none rounded-xl relative block w-full px-4 py-3 border-2 border-gray-200 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-0 focus:border-blue-500 font-medium transition-colors"
+                                placeholder="email@example.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Mật khẩu</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu</label>
                             <input
                                 type="password"
                                 required
-                                className="appearance-none rounded-lg relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
+                                className="appearance-none rounded-xl relative block w-full px-4 py-3 border-2 border-gray-200 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-0 focus:border-blue-500 font-medium transition-colors"
                                 placeholder="Nhập mật khẩu của bạn"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
@@ -82,15 +82,20 @@ function LoginForm() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="group relative w-full flex justify-center py-4 px-4 border border-transparent text-base font-black uppercase tracking-wider rounded-xl text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1"
                         >
-                            {loading ? 'Đang xử lý...' : 'Đăng Nhập'}
+                            {loading ? (
+                                <span className="flex items-center gap-2">
+                                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                    Đang xử lý...
+                                </span>
+                            ) : 'Đăng Nhập Ngay'}
                         </button>
                     </div>
 
-                    <div className="text-center">
-                        <Link href="/register" className="text-sm text-blue-600 hover:text-blue-800 font-medium">
-                            Chưa có tài khoản? <span className="underline">Đăng ký miễn phí</span>
+                    <div className="text-center mt-6">
+                        <Link href="/register" className="text-sm font-bold text-gray-600 hover:text-blue-600 transition-colors">
+                            Chưa có tài khoản? <span className="text-blue-600 underline decoration-2 underline-offset-2">Đăng ký miễn phí</span>
                         </Link>
                     </div>
                 </form>

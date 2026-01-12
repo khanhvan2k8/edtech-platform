@@ -90,60 +90,66 @@ export default function Register() {
                 <form className="mt-8 space-y-6" onSubmit={handleRegister}>
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Họ và tên</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1">Họ và tên của bạn</label>
                             <input
                                 type="text"
                                 required
-                                className="appearance-none rounded-lg relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
-                                placeholder="Nguyễn Văn A"
+                                className="appearance-none rounded-xl relative block w-full px-4 py-3 border-2 border-gray-200 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-0 focus:border-blue-500 font-medium transition-colors"
+                                placeholder="Ví dụ: Nguyễn Văn A"
                                 value={form.name}
                                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1">Email đăng nhập</label>
                             <input
                                 type="email"
                                 required
-                                className="appearance-none rounded-lg relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
-                                placeholder="example@gmail.com"
+                                className="appearance-none rounded-xl relative block w-full px-4 py-3 border-2 border-gray-200 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-0 focus:border-blue-500 font-medium transition-colors"
+                                placeholder="email@example.com"
                                 value={form.email}
                                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                             />
                         </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Mật khẩu</label>
-                            <input
-                                type="password"
-                                required
-                                className="appearance-none rounded-lg relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
-                                placeholder="Tối thiểu 6 ký tự"
-                                value={form.password}
-                                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                            />
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu</label>
+                                <input
+                                    type="password"
+                                    required
+                                    className="appearance-none rounded-xl relative block w-full px-4 py-3 border-2 border-gray-200 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-0 focus:border-blue-500 font-medium transition-colors"
+                                    placeholder="*******"
+                                    value={form.password}
+                                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">Nhập lại</label>
+                                <input
+                                    type="password"
+                                    required
+                                    className="appearance-none rounded-xl relative block w-full px-4 py-3 border-2 border-gray-200 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-0 focus:border-blue-500 font-medium transition-colors"
+                                    placeholder="*******"
+                                    value={form.confirmPassword}
+                                    onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+                                />
+                            </div>
                         </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Xác nhận mật khẩu</label>
-                            <input
-                                type="password"
-                                required
-                                className="appearance-none rounded-lg relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
-                                placeholder="Nhập lại mật khẩu"
-                                value={form.confirmPassword}
-                                onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
-                            />
-                        </div>
+                        <p className="text-xs text-gray-500 italic">* Mật khẩu cần t nhất 6 ký tự</p>
 
-                        {/* CAPTCHA */}
-                        <div className="bg-blue-50 p-4 rounded-lg flex items-center justify-between border border-blue-200">
-                            <span className="font-bold text-blue-900 text-lg select-none">
-                                {captcha ? `${captcha.num1} + ${captcha.num2} = ?` : "Loading..."}
-                            </span>
+                        {/* CAPTCHA IMPROVED */}
+                        <div className="bg-blue-50 p-5 rounded-xl border-2 border-blue-100 flex items-center justify-between">
+                            <div className="flex flex-col">
+                                <span className="text-xs font-bold text-blue-600 uppercase mb-1">Xác thực người dùng</span>
+                                <span className="font-black text-blue-900 text-2xl tracking-widest bg-white px-3 py-1 rounded-lg border border-blue-200 shadow-sm text-center">
+                                    {captcha ? `${captcha.num1} + ${captcha.num2} = ?` : "..."}
+                                </span>
+                            </div>
                             <input
                                 type="number"
                                 required
-                                className="w-20 px-3 py-2 border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-center font-bold"
-                                placeholder="?"
+                                className="w-24 h-12 border-2 border-blue-300 rounded-xl focus:outline-none focus:border-blue-600 text-center font-black text-xl text-blue-900 shadow-sm"
+                                placeholder="..."
                                 value={captchaInput}
                                 onChange={(e) => setCaptchaInput(e.target.value)}
                             />
@@ -154,15 +160,20 @@ export default function Register() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="group relative w-full flex justify-center py-4 px-4 border border-transparent text-base font-black uppercase tracking-wider rounded-xl text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1"
                         >
-                            {loading ? 'Đang xử lý...' : 'Tạo Tài Khoản'}
+                            {loading ? (
+                                <span className="flex items-center gap-2">
+                                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                    Đang tạo tài khoản...
+                                </span>
+                            ) : 'Đăng Ký Ngay'}
                         </button>
                     </div>
 
-                    <div className="text-center mt-4">
-                        <Link href="/login" className="text-sm text-blue-600 hover:text-blue-800 font-medium">
-                            Đã có tài khoản? <span className="underline">Đăng nhập ngay</span>
+                    <div className="text-center mt-6">
+                        <Link href="/login" className="text-sm font-bold text-gray-600 hover:text-blue-600 transition-colors">
+                            Đã có tài khoản? <span className="text-blue-600 underline decoration-2 underline-offset-2">Đăng nhập tại đây</span>
                         </Link>
                     </div>
                 </form>

@@ -146,33 +146,42 @@ export default function PaymentPage() {
                     <div className="bg-white rounded-2xl shadow-xl p-8">
                         <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Quét Mã QR</h2>
 
-                        <div className="bg-gradient-to-br from-blue-100 to-indigo-100 rounded-xl p-6 mb-6">
+                        <div className="bg-white p-4 rounded-xl border-2 border-blue-100 mb-6 relative">
                             <Image
                                 src={`https://img.vietqr.io/image/MB-0362649235-compact2.jpg?amount=${order.totalAmount}&addInfo=${encodeURIComponent(order.transferContent)}&accountName=VAN%20TIEN%20KHANH`}
                                 alt="QR MB Bank"
-                                width={300}
-                                height={300}
-                                className="mx-auto rounded-lg shadow-lg"
+                                width={400}
+                                height={400}
+                                className="mx-auto rounded-lg"
                                 unoptimized
                             />
+                            <div className="absolute top-2 right-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full animate-pulse">
+                                Quét là xong!
+                            </div>
                         </div>
 
                         <div className="text-center space-y-2">
-                            <p className="text-sm font-medium text-gray-600">MB Bank</p>
-                            <p className="text-lg font-bold text-gray-900">VAN TIEN KHANH</p>
-                            <p className="text-md text-gray-700">0362649235</p>
+                            <p className="text-sm font-medium text-gray-600">Ngân hàng MB Bank</p>
+                            <p className="text-xl font-black text-blue-900 uppercase tracking-wide">VAN TIEN KHANH</p>
+                            <div className="flex items-center justify-center gap-2">
+                                <p className="text-lg font-bold text-gray-800">0362649235</p>
+                                <button onClick={() => copyToClipboard('0362649235')} className="text-blue-600 hover:text-blue-800">
+                                    <Copy size={16} />
+                                </button>
+                            </div>
                         </div>
                     </div>
 
                     {/* Right: Payment Instructions */}
                     <div className="space-y-6">
 
-                        {/* Amount */}
-                        <div className="bg-white rounded-2xl shadow-xl p-6">
-                            <h3 className="text-lg font-bold text-gray-700 mb-3">Số tiền cần chuyển</h3>
-                            <div className="text-4xl font-black text-red-600">
+                        {/* Amount - MEGA SIZE */}
+                        <div className="bg-white rounded-2xl shadow-xl p-8 text-center border-2 border-red-100">
+                            <h3 className="text-lg font-bold text-gray-600 mb-2 uppercase tracking-wide">Số tiền cần chuyển</h3>
+                            <div className="text-5xl md:text-6xl font-black text-red-600 tracking-tight">
                                 {order.totalAmount.toLocaleString()}đ
                             </div>
+                            <p className="text-red-500 text-sm font-bold mt-2">(Vui lòng chuyển chính xác số tiền này)</p>
                         </div>
 
                         {/* Transfer Content */}
