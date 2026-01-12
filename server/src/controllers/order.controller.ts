@@ -1,12 +1,7 @@
-import { Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { PaymentService } from '../services/payment.service';
 
 const prisma = new PrismaClient();
-
-// Generate a short payment code (6 characters)
-const generatePaymentCode = (): string => {
-    return Math.random().toString(36).substring(2, 8).toUpperCase();
-};
+const paymentService = new PaymentService();
 
 // Create a new order
 export const createOrder = async (req: Request, res: Response) => {
@@ -18,31 +13,8 @@ export const createOrder = async (req: Request, res: Response) => {
             return res.status(400).json({ message: 'Course IDs are required' });
         }
 
-        // Calculate total amount based on number of courses
-        const calculateTotal = (count: number): number => {
-            if (count === 1) return 60000;
-            if (count === 2) return 110000;
-            if (count >= 3) return 150000;
-            return 0;
-        };
-
-        const totalAmount = calculateTotal(courseIds.length);
-        const paymentCode = generatePaymentCode();
-        const transferContent = `EDUZONE ${paymentCode}`;
-
-        // Order expires in 30 minutes
-        const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
-
-        const order = await prisma.order.create({
-            data: {
-                userId,
-                courseIds,
-                totalAmount,
-                paymentCode,
-                transferContent,
-                expiresAt,
-            },
-        });
+        // Use PaymentService to handle logic (pricing, validation, code generation)
+        const order = await paymentService.createPaymentOrder(userId, courseIds);
 
         res.status(201).json({
             order: {
@@ -54,9 +26,9 @@ export const createOrder = async (req: Request, res: Response) => {
                 courseIds: order.courseIds,
             },
         });
-    } catch (error) {
+    } catch (error: any) {
         console.error('Create order error:', error);
-        res.status(500).json({ message: 'Server error' });
+        res.status(500).json({ message: error.message || 'Server error' });
     }
 };
 
