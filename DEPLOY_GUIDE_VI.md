@@ -49,13 +49,7 @@ Vercel và Render sẽ lấy code từ GitHub của bạn để chạy.
 1. Tạo tài khoản [GitHub](https://github.com/) (nếu chưa có).
 2. Tạo một **New Repository** (đặt tên là `edtech-platform`, để chế độ Public hoặc Private đều được).
 3. Quay lại VS Code này, mở terminal và chạy các lệnh sau (thay `[LINK_REPO_CUA_BAN]` bằng link bạn vừa tạo):
-   ```bash
-   git add .
-   git commcd edtech-platform
-it -m "Initial commit for deployment"
-   git branch -M main
-   git remote add origin [LINK_REPO_CUA_BAN]
-   git push -u origin main
+   ``![alt text](image.png)
    ```
 
 ### Bước 3: Triển Khai (Deploy)

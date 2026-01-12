@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+:root {
+  --background: #F8F9FA;
+  --foreground: #171717;
+
+  /* Vintage Theme Colors */
+  --vintage-bg: #ecece2;
+  /* Parchment/Paper texture color */
+  --vintage-blue: #007bff;
+  --vintage-green: #28a745;
+  --vintage-red: #d9534f;
+  --vintage-yellow: #ffc107;
+  --vintage-dark: #1a1a1a;
+
+  /* Theme variables for Tailwind v4 */
+  --color-background: var(--vintage-bg);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Keeping the Vintage look even in dark mode for brand consistency, 
+       but slightly dimmer for eye comfort if needed. 
+       For now, accurate replication requires the light parchment look. */
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background-color: var(--vintage-bg);
+  color: var(--foreground);
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  background-image: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+  /* Simple noise/paper texture */
+}
+
+/* Custom Vintage Card Utilities */
+.card-vintage {
+  background: white;
+  border-radius: 12px;
+  border: 1px dashed #ccc;
+  box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+}
+
+.card-vintage:hover {
+  transform: translateY(-4px);
+  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.15);
+  border-style: solid;
+  border-color: #007bff;
+}
+
+.btn-vintage {
+  box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.2);
+  transition: all 0.1s;
+}
+
+.btn-vintage:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2);
+}
+
+.text-shadow-sm {
+  text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.1);
+}
+
+.text-shadow-bold {
+  text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.2);
+}
