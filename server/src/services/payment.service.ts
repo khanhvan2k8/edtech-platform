@@ -63,6 +63,8 @@ export class PaymentService {
             totalAmount = courses.reduce((sum, course) => sum + course.price, 0);
         }
 
+        console.log(`[Pricing Debug] Courses: ${courses.length}, Total: ${totalAmount}`);
+
         // 3. Generate unique content
         const paymentCode = await this.generateUniquePaymentCode('KH'); // e.g. KH_123ABC
 
