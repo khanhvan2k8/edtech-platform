@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import api from '../lib/api';
-import { ArrowRight, CheckCircle, Clock, Star, Zap } from 'lucide-react';
+import { ArrowRight, CheckCircle, Clock, Star, Zap, ShoppingCart, Lock, PlayCircle, FileText, ExternalLink } from 'lucide-react';
 
 interface Course {
   id: string;
@@ -12,194 +12,400 @@ interface Course {
   thumbnail: string;
 }
 
-export default function Home() {
-  const [courses, setCourses] = useState<Course[]>([]);
+// Define the granular purchasable products with DEEP CONTENT LINKS
+const PRODUCTS = [
+  // 2k8 Natural Sciences (KHTN)
+  {
+    id: 'course_2k8_math_duc',
+    name: '[2k8 Toán] Thầy Đỗ Văn Đức',
+    price: 60000,
+    category: '2k8_tn',
+    desc: 'Khóa học Toán 12 chương trình mới - Thầy Đỗ Văn Đức (2008).',
+    deepLink: 'https://khoahoc.onthis12.net/p/toan-live-i-thay-o-van-uc-chuong-trinh.html'
+  },
+  {
+    id: 'course_2k8_phys_vta',
+    name: '[2k8 Vật Lý] Thầy Vũ Tuấn Anh',
+    price: 60000,
+    category: '2k8_tn',
+    desc: 'Vật Lý 12 chuyên sâu thầy Vũ Tuấn Anh.',
+    deepLink: 'https://khoahoc.onthis12.net/p/vat-ly-chuyen-e-thay-vu-tuan-anh-chuong.html'
+  },
+  {
+    id: 'course_2k8_chem_nap',
+    name: '[2k8 Hóa] Thầy Nguyễn Anh Phong',
+    price: 60000,
+    category: '2k8_tn',
+    desc: 'Hóa Học 12 NAP - Thầy Nguyễn Anh Phong.',
+    deepLink: 'https://khoahoc.onthis12.net/p/hoa-hoc-live-i-thay-nguyen-anh-phong.html'
+  },
+  {
+    id: 'course_2k8_bio_nghe',
+    name: '[2k8 Sinh] Thầy Phan Khắc Nghệ',
+    price: 60000,
+    category: '2k8_tn',
+    desc: 'Sinh Học 12 thầy Phan Khắc Nghệ (Pro S).',
+    deepLink: 'https://khoahoc.onthis12.net/p/sinh-hoc-pro-s-thay-phan-khac-nghe.html'
+  },
 
-  useEffect(() => {
-    const fetchCourses = async () => {
-      try {
-        const res = await api.get('/courses');
-        setCourses(res.data);
-      } catch (err) {
-        console.error("Failed to fetch courses", err);
-      }
-    };
-    fetchCourses();
-  }, []);
+  // 2k8 Social Sciences (KHXH) & DGNL
+  {
+    id: 'course_2k8_lit',
+    name: '[2k8 Văn] Chuyên Sâu',
+    price: 60000,
+    category: '2k8_xh',
+    desc: 'Tổng ôn Ngữ Văn 12 - Nghị luận xã hội & văn học.',
+    deepLink: 'https://khoahoc.onthi12.net/2025/11/khoa-hoc-xps-12-chuong-trinh-moi.html'
+  },
+  {
+    id: 'course_2k8_social',
+    name: '[2k8 KHXH] Sử - Địa - GDCD',
+    price: 60000,
+    category: '2k8_xh',
+    desc: 'Combo Khoa học xã hội: Lịch Sử, Địa Lý, GDCD.',
+    deepLink: 'https://khoahoc.onthi12.net/2025/11/khoa-hoc-xps-12-chuong-trinh-moi.html'
+  },
+  {
+    id: 'course_2k8_dgnl',
+    name: '[2k8 ĐGNL] HSA - TSA - APT',
+    price: 60000,
+    category: '2k8_xh',
+    desc: 'Luyện thi Đánh Giá Năng Lực & Tư Duy (HSA, TSA).',
+    deepLink: 'https://khoahoc.onthi12.net/2025/11/khoa-hoc-xps-12-chuong-trinh-moi.html'
+  },
+
+  // English - Direct Google Sheet Links
+  {
+    id: 'course_english_combo',
+    name: '[Combo] Tiếng Anh Cơ Bản',
+    price: 60000,
+    category: 'English',
+    desc: 'Trọn bộ lấy gốc Tiếng Anh toàn diện.',
+    deepLink: 'https://docs.google.com/spreadsheets/d/1o_vTxXjMJ8qhtEtlCBe2nnQdXbAT1uV-wGVwqLyNTk4/edit#gid=0'
+  },
+  {
+    id: 'course_english_ielts',
+    name: 'IELTS Thần Tốc 6.0++',
+    price: 60000,
+    category: 'English',
+    desc: 'Lộ trình chinh phục IELTS 6.0+ cấp tốc.',
+    deepLink: 'https://docs.google.com/spreadsheets/d/1_HWBAACy9eO0x6DvVGzMEI7FBa5bqMaKi3QYaFinlzU/edit#gid=0'
+  },
+  {
+    id: 'course_english_toeic',
+    name: 'Luyện Thi TOEIC 450-650+',
+    price: 60000,
+    category: 'English',
+    desc: 'Mục tiêu 450-650+ TOEIC cho người mới bắt đầu.',
+    deepLink: 'https://docs.google.com/spreadsheets/d/1KsVMZIiSWOrB9_moWPQk-plfvXWmpVZQDtOIIJAFX3o/edit#gid=0'
+  },
+];
+
+const CATEGORIES = [
+  { id: '2k8_tn', name: '2k8 Tự Nhiên (Toán/Lý/Hóa/Sinh)' },
+  { id: '2k8_xh', name: '2k8 Xã Hội & ĐGNL' },
+  { id: 'English', name: 'Tiếng Anh & IELTS' },
+];
+
+export default function Home() {
+  const [activeCategory, setActiveCategory] = useState('2k8_tn');
+  const [cart, setCart] = useState<string[]>([]);
+  const [purchasedPackages, setPurchasedPackages] = useState<string[]>([]);
+  const [showCheckout, setShowCheckout] = useState(false);
+
+  // Pricing Logic
+  const calculateTotal = () => {
+    const count = cart.length;
+    if (count === 1) return 60000;
+    if (count === 2) return 110000;
+    if (count >= 3) return 150000; // Special combo for 3 or more
+    return 0;
+  };
+
+  const toggleCart = (id: string) => {
+    if (cart.includes(id)) {
+      setCart(cart.filter(item => item !== id));
+    } else {
+      setCart([...cart, id]);
+    }
+  };
+
+  const handlePurchase = () => {
+    setPurchasedPackages([...purchasedPackages, ...cart]);
+    setCart([]);
+    setShowCheckout(false);
+    alert('Thanh toán thành công! Khóa học đã được thêm vào "Khóa Học Của Tôi".');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const isPurchased = (id: string) => purchasedPackages.includes(id);
+
+  const filteredProducts = PRODUCTS.filter(p => p.category === activeCategory);
 
   return (
-    <div className="min-h-screen pt-16 lg:pl-64">
-      {/* 
-         lg:pl-64 adds padding to the left to account for the fixed Sidebar 
-         pt-16 adds padding to top for the Navbar 
-      */}
+    <div className="min-h-screen pt-16 lg:pl-64 pb-24 bg-gray-50">
 
       {/* Hero Banner Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-500 text-white py-12 px-6 relative overflow-hidden border-b-4 border-blue-800">
-        <div className="max-w-6xl mx-auto relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="text-center md:text-left">
-            <div className="inline-block bg-white/20 px-3 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest border border-white/30">
-              Kỳ Thi Quốc Gia 2026
-            </div>
-            <h1 className="text-4xl md:text-6xl font-black mb-4 uppercase italic tracking-tighter" style={{ textShadow: '4px 4px 0px rgba(0,0,0,0.2)' }}>
-              Khóa Học Mới ✨
-            </h1>
-            <p className="text-blue-100 text-lg max-w-lg font-medium">
-              Tổng hợp các khóa học chất lượng cao, cập nhật liên tục cho học sinh, sinh viên và người đi làm.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4 justify-center md:justify-start">
-              <button className="px-8 py-3 bg-yellow-400 text-yellow-900 font-black rounded-lg btn-vintage uppercase text-sm border-2 border-yellow-500 hover:bg-yellow-300">
-                Đăng ký ngay
-              </button>
-              <button className="px-8 py-3 bg-white/10 text-white font-bold rounded-lg border-2 border-white/30 hover:bg-white/20">
-                Tìm hiểu thêm
-              </button>
-            </div>
+      <section className="bg-gradient-to-r from-indigo-900 to-blue-800 text-white py-12 px-6 relative overflow-hidden shadow-xl">
+        <div className="max-w-6xl mx-auto relative z-10">
+          <div className="inline-block bg-white/10 px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest border border-white/20">
+            Nền Tảng Giáo Dục Trực Tuyến
           </div>
-
-          {/* Countdown Widget */}
-          <div className="bg-white/10 bg-opacity-10 backdrop-blur-md p-6 rounded-2xl border border-white/20 transform rotate-2 hover:rotate-0 transition-transform duration-300">
-            <p className="text-center text-blue-200 font-bold mb-4 uppercase text-xs">Thời gian còn lại</p>
-            <div className="flex gap-4 text-center">
-              <CountdownUnit val="120" label="Ngày" />
-              <CountdownUnit val="08" label="Giờ" />
-              <CountdownUnit val="45" label="Phút" />
-            </div>
-          </div>
+          <h1 className="text-4xl md:text-6xl font-black mb-4 tracking-tight">
+            EduZone <span className="text-blue-400">Premium</span>
+          </h1>
+          <p className="text-blue-100 text-lg max-w-lg font-medium">
+            Kho tài liệu và khóa học chất lượng cao dành cho học sinh, sinh viên.
+          </p>
         </div>
-
-        {/* Decorative Circles */}
-        <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
-        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl mix-blend-overlay"></div>
+        {/* Decor */}
+        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl mix-blend-overlay -mr-20 -mt-20"></div>
       </section>
 
       {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto p-6 md:p-10 space-y-16">
+      <div className="max-w-7xl mx-auto p-6 md:p-10 space-y-12">
 
-        {/* Section: Featured Courses */}
+        {/* 1. MY COURSES DASHBOARD (Visible only if purchased) */}
+        {purchasedPackages.length > 0 && (
+          <section className="animate-fade-in">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="p-2 bg-green-100 rounded-lg text-green-600">
+                <CheckCircle size={24} />
+              </div>
+              <h2 className="text-2xl font-black text-gray-800 uppercase">Khóa Học Của Tôi</h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {purchasedPackages.map(id => {
+                const product = PRODUCTS.find(p => p.id === id);
+                if (!product) return null;
+                return (
+                  <div key={id} className="bg-white p-6 rounded-xl border border-green-200 shadow-sm hover:shadow-md transition-all group">
+                    <div className="flex justify-between items-start mb-4">
+                      <span className="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded uppercase">Đã sở hữu</span>
+                      <ExternalLink size={18} className="text-gray-400 group-hover:text-green-600" />
+                    </div>
+                    <h3 className="text-lg font-bold text-gray-900 mb-2">{product.name}</h3>
+                    <p className="text-gray-500 text-sm mb-6">{product.desc}</p>
+
+                    <a
+                      href={product.deepLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block w-full py-3 bg-green-600 hover:bg-green-700 text-white text-center font-bold rounded-lg transition-colors flex items-center justify-center gap-2"
+                    >
+                      <PlayCircle size={18} /> Vào Học Ngay
+                    </a>
+                    <div className="mt-2 text-center text-xs text-gray-400">
+                      (Mở liên kết nội dung gốc)
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <div className="h-px bg-gray-200 w-full my-12"></div>
+          </section>
+        )}
+
+
+        {/* 2. FREE MATERIALS (Always Visible) */}
         <section>
-          <div className="flex items-center gap-4 mb-8">
-            <div className="h-8 w-2 bg-red-500 rounded-full"></div>
-            <h2 className="text-2xl md:text-3xl font-black text-gray-800 uppercase tracking-tight">Khóa Học Nổi Bật</h2>
+          <div className="flex items-center gap-4 mb-6">
+            <div className="h-8 w-2 bg-yellow-500 rounded-full"></div>
+            <h2 className="text-2xl font-black text-gray-800 uppercase">Tài Liệu Free (Đề Thi)</h2>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {courses.length > 0 ? courses.map((course, idx) => (
-              <CourseCard key={course.id} course={course} colorIdx={idx} />
-            )) : (
-              // Skeleton / Placeholder if no courses
-              [1, 2, 3].map(i => (
-                <div key={i} className="h-80 bg-gray-200 rounded-xl animate-pulse"></div>
-              ))
-            )}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <ResourceCard
+              title="Ebook Trọng Tâm Hóa 12"
+              desc="Tài liệu trọng tâm ôn thi Hóa Học 12 mới nhất."
+              link="https://www.nganhangdethi.org/2025/12/ebook-trong-tam-hoa-hoc-12.html"
+              isExternal badge="Free" badgeColor="bg-yellow-500"
+            />
+            <ResourceCard
+              title="Sách Ôn ĐGNL Có Lời Giải"
+              desc="Bộ sách ôn thi Đánh Giá Năng Lực chi tiết."
+              link="https://www.nganhangdethi.org/2026/01/sach-on-gnl-co-loi-giai.html"
+              isExternal badge="Free" badgeColor="bg-yellow-500"
+            />
+            <ResourceCard
+              title="Bộ 12 Đề Thi Thử ĐGNL"
+              desc="Đề thi thử ĐGNL TP.HCM APT 2025 form mới."
+              link="https://www.nganhangdethi.org/2025/12/bo-12-e-thi-thu-gnl-tphcm-apt-2025-form.html"
+              isExternal badge="Free" badgeColor="bg-yellow-500"
+            />
           </div>
         </section>
 
-        {/* Section: New Methods */}
-        <section>
-          <div className="flex items-center gap-4 mb-8">
-            <div className="h-8 w-2 bg-green-500 rounded-full"></div>
-            <h2 className="text-2xl md:text-3xl font-black text-gray-800 uppercase tracking-tight">Phương pháp mới</h2>
-          </div>
-          <div className="bg-white p-8 rounded-2xl border-2 border-dashed border-gray-300">
-            <div className="grid md:grid-cols-3 gap-8 text-center">
-              <FeatureBox icon="🚀" title="Tốc độ X2" desc="Chương trình học rút gọn, tập trung vào trọng tâm." />
-              <FeatureBox icon="🧠" title="Siêu trí nhớ" desc="Ứng dụng Spaced Repetition giúp nhớ lâu." />
-              <FeatureBox icon="💎" title="Thực chiến" desc="Bài tập thực hành chiếm 70% thời lượng." />
+        {/* 3. SHOP SECTION (Tabs & Products) */}
+        <section className="bg-white p-8 rounded-3xl border border-gray-200 shadow-sm">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+            <div>
+              <h2 className="text-3xl font-black text-gray-900 mb-2">Cửa Hàng Khóa Học</h2>
+              <p className="text-gray-500">Chọn khóa học bạn muốn mở khóa.</p>
             </div>
+
+            {/* Category Tabs */}
+            <div className="flex gap-2 p-1 bg-gray-100 rounded-lg overflow-x-auto">
+              {CATEGORIES.map(cat => (
+                <button
+                  key={cat.id}
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`px-4 py-2 rounded-md text-sm font-bold whitespace-nowrap transition-all ${activeCategory === cat.id
+                    ? 'bg-white text-blue-600 shadow-sm'
+                    : 'text-gray-500 hover:text-gray-700'
+                    }`}
+                >
+                  {cat.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredProducts.map(product => (
+              <div
+                key={product.id}
+                onClick={() => !isPurchased(product.id) && toggleCart(product.id)}
+                className={`
+                  relative cursor-pointer p-6 rounded-xl border-2 transition-all 
+                  ${isPurchased(product.id)
+                    ? 'bg-gray-50 border-gray-100 opacity-60 cursor-default'
+                    : cart.includes(product.id)
+                      ? 'bg-blue-50 border-blue-600 shadow-md transform scale-[1.01]'
+                      : 'bg-white border-gray-100 hover:border-blue-200 hover:shadow-lg'}
+                `}
+              >
+                {isPurchased(product.id) && (
+                  <div className="absolute top-4 right-4 text-green-600 font-bold flex items-center gap-1 text-xs bg-green-100 px-2 py-1 rounded-full z-10">
+                    <CheckCircle size={12} /> Đã mua
+                  </div>
+                )}
+                {!isPurchased(product.id) && cart.includes(product.id) && (
+                  <div className="absolute top-4 right-4 text-white font-bold flex items-center gap-1 text-xs bg-blue-600 px-2 py-1 rounded-full z-10">
+                    <CheckCircle size={12} /> Đã chọn
+                  </div>
+                )}
+
+                <div className="mb-4">
+                  <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center text-2xl">
+                    {product.category === '2k8' ? '📚' : '🎓'}
+                  </div>
+                </div>
+
+                <h3 className="text-lg font-bold text-gray-900 mb-2 leading-tight">{product.name}</h3>
+                <p className="text-gray-500 text-sm mb-4 line-clamp-2">{product.desc}</p>
+
+                <div className="flex items-center justify-between mt-auto pt-4 border-t border-dashed border-gray-200">
+                  <div className="font-mono text-lg font-bold text-blue-600">
+                    {isPurchased(product.id) ? 'Đã sở hữu' : product.price.toLocaleString() + 'đ'}
+                  </div>
+                  {!isPurchased(product.id) && (
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${cart.includes(product.id) ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-400'}`}>
+                      +
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
       </div>
 
-      {/* Vintage Footer */}
-      <footer className="bg-[#1a1a1a] text-white py-12 mt-20 border-t-4 border-red-500">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <h3 className="text-2xl font-black italic mb-4">"Học không chơi đánh rơi tuổi trẻ"</h3>
-          <p className="text-gray-500 mb-8">Admin KhoaHocMoi.com © 2026. All rights reserved.</p>
-          <div className="flex justify-center gap-4">
-            <FooterLink label="Facebook" />
-            <FooterLink label="TikTok" />
-            <FooterLink label="Zalo Group" />
+      {/* Checkout Modal / Overlay */}
+      {showCheckout && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl animate-fade-in-up">
+            <h3 className="text-2xl font-black text-gray-900 mb-6 uppercase">Xác nhận thanh toán</h3>
+            <div className="space-y-4 mb-8">
+              {cart.map(id => {
+                const product = PRODUCTS.find(p => p.id === id);
+                return (
+                  <div key={id} className="flex justify-between items-center border-b border-gray-100 pb-2">
+                    <span className="font-medium text-gray-700 text-sm">{product?.name}</span>
+                    <span className="text-gray-500 text-sm">60.000đ</span>
+                  </div>
+                )
+              })}
+              <div className="flex justify-between items-center pt-4 border-t-2 border-gray-900">
+                <span className="font-black text-xl">Tổng cộng</span>
+                <div className="text-right">
+                  <div className="font-black text-2xl text-red-600">{calculateTotal().toLocaleString()}đ</div>
+                  {cart.length >= 3 && <div className="text-xs text-green-600 font-bold">Combo Siêu Tiết Kiệm!</div>}
+                  {cart.length === 2 && <div className="text-xs text-green-600 font-bold">Combo Tiết Kiệm!</div>}
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <button
+                onClick={() => setShowCheckout(false)}
+                className="py-3 font-bold text-gray-500 hover:bg-gray-100 rounded-xl"
+              >
+                Hủy bỏ
+              </button>
+              <button
+                onClick={handlePurchase}
+                className="py-3 font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg"
+              >
+                Thanh toán ngay
+              </button>
+            </div>
           </div>
+        </div>
+      )}
+
+      {/* Floating Checkout Button */}
+      {!showCheckout && cart.length > 0 && (
+        <div className="fixed bottom-6 right-6 z-50 animate-bounce">
+          <button
+            onClick={() => setShowCheckout(true)}
+            className="bg-red-600 text-white px-6 py-4 rounded-full font-bold shadow-2xl flex items-center gap-3 hover:bg-red-700 transition-colors"
+          >
+            <ShoppingCart size={24} />
+            Thanh toán ({calculateTotal().toLocaleString()}đ)
+          </button>
+        </div>
+      )}
+
+      {/* Minimal Footer */}
+      <footer className="bg-white text-gray-600 py-12 mt-20 border-t border-gray-200">
+        <div className="max-w-7xl mx-auto px-6 text-center">
+          <h3 className="text-xl font-black mb-4 uppercase text-gray-800">EduZone</h3>
+          <p className="text-sm mb-8 text-gray-400">© 2026 EduZone. All rights reserved.</p>
         </div>
       </footer>
     </div>
   );
 }
 
-// Sub-components for cleaner code
+// Sub-components
 
-function CountdownUnit({ val, label }: { val: string, label: string }) {
+function ResourceCard({ title, desc, link, badge, badgeColor = 'bg-blue-600', isExternal }: any) {
   return (
-    <div className="bg-gray-900 text-white rounded-lg p-3 min-w-[70px] shadow-lg border border-gray-700">
-      <div className="text-2xl font-black text-red-500">{val}</div>
-      <div className="text-[10px] uppercase text-gray-400 font-bold mt-1">{label}</div>
-    </div>
-  );
-}
-
-function CourseCard({ course, colorIdx }: { course: Course, colorIdx: number }) {
-  // Rotating border colors for variety
-  const colors = ['border-blue-500', 'border-red-500', 'border-green-500', 'border-yellow-500'];
-  const badgeColors = ['bg-blue-600', 'bg-red-600', 'bg-green-600', 'bg-yellow-600'];
-
-  const borderColor = colors[colorIdx % colors.length];
-  const badgeColor = badgeColors[colorIdx % badgeColors.length];
-
-  return (
-    <div className={`card-vintage overflow-hidden group border-2 ${borderColor}`}>
-      <div className="relative h-48 bg-gray-100 border-b border-gray-200">
-        {/* Fallback image if thumbnail is broken */}
-        <div className="absolute inset-0 flex items-center justify-center text-4xl">📚</div>
-        {course.thumbnail && (
-          <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" />
-        )}
-        <div className={`absolute top-4 left-4 px-3 py-1 ${badgeColor} text-white text-xs font-bold uppercase rounded-md shadow-md`}>
-          {course.category}
+    <a href={link} target={isExternal ? "_blank" : "_self"} rel={isExternal ? "noopener noreferrer" : ""} className="group block h-full">
+      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all h-full flex flex-col relative overflow-hidden">
+        <div className="flex justify-between items-start mb-4">
+          <div className="p-3 bg-gray-50 text-gray-600 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
+            {isExternal ? <FileText size={20} /> : <Star size={20} />}
+          </div>
+          {badge && (
+            <span className={`${badgeColor} text-white text-[10px] font-black uppercase px-2 py-1 rounded shadow-sm`}>
+              {badge}
+            </span>
+          )}
         </div>
-      </div>
-      <div className="p-6">
-        <h3 className="text-xl font-bold text-gray-900 leading-snug mb-3 group-hover:text-blue-600 transition-colors">
-          {course.title}
+
+        <h3 className="font-bold text-lg text-gray-900 mb-2 group-hover:text-blue-600 transition-colors line-clamp-2">
+          {title}
         </h3>
-        <div className="space-y-2 mb-6">
-          <li className="flex items-center text-sm text-gray-600">
-            <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
-            <span>Full HD Video 4K</span>
-          </li>
-          <li className="flex items-center text-sm text-gray-600">
-            <CheckCircle className="w-4 h-4 text-green-500 mr-2" />
-            <span>Tài liệu PDF đi kèm</span>
-          </li>
-        </div>
-        <div className="flex items-center justify-between pt-4 border-t border-dashed border-gray-300">
-          <span className="text-2xl font-black text-red-600">
-            {course.price === 0 ? 'FREE' : course.price.toLocaleString() + 'đ'}
-          </span>
-          <Link href={`/courses/${course.id}`} className="w-10 h-10 bg-gray-900 hover:bg-blue-600 text-white rounded-lg flex items-center justify-center shadow-lg transition-transform hover:rotate-12">
-            <ArrowRight size={20} />
-          </Link>
+        <p className="text-gray-500 text-sm mb-4 flex-grow line-clamp-3">
+          {desc}
+        </p>
+
+        <div className="flex items-center text-blue-600 font-bold text-xs uppercase tracking-wider mt-auto">
+          Xem Tài Liệu <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
         </div>
       </div>
-    </div>
-  );
-}
-
-function FeatureBox({ icon, title, desc }: any) {
-  return (
-    <div className="p-4">
-      <div className="text-5xl mb-4">{icon}</div>
-      <h4 className="font-bold text-lg mb-2">{title}</h4>
-      <p className="text-gray-500 text-sm">{desc}</p>
-    </div>
-  );
-}
-
-function FooterLink({ label }: { label: string }) {
-  return (
-    <a href="#" className="px-4 py-2 bg-gray-800 rounded-full text-sm font-bold hover:bg-white hover:text-black transition-colors">
-      {label}
     </a>
-  )
+  );
 }
