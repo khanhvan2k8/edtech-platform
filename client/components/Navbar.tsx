@@ -89,10 +89,12 @@ export default function Navbar() {
                 <div className="flex flex-col h-full">
                     {/* Brand Logo */}
                     <div className="h-16 flex items-center px-6 border-b border-gray-100 bg-gray-50">
-                        <Link href="/" className="text-xl font-bold italic tracking-tighter">
-                            <span className="text-blue-600">KhoaHoc</span>
-                            <span className="text-red-500">Moi</span>
-                            <span className="text-xs ml-1 bg-black text-white px-1 rounded">2026</span>
+                        <Link href="/" className="flex items-center gap-1">
+                            <span className="text-2xl font-black tracking-tight">
+                                <span className="text-gray-800">Edu</span>
+                                <span className="text-blue-600">Zone</span>
+                            </span>
+                            <span className="text-xs font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-2 py-0.5 rounded-full">Premium</span>
                         </Link>
                     </div>
 

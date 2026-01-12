@@ -252,47 +252,46 @@ export default function Home() {
       {/* Main Content Area */}
       <div className="max-w-7xl mx-auto p-6 md:p-10 space-y-12">
 
-        {/* 1. MY COURSES DASHBOARD (Visible only if purchased) */}
-        {purchasedPackages.length > 0 && (
-          <section className="animate-fade-in">
-            <div className="flex items-center gap-4 mb-6">
-              <div className="p-2 bg-green-100 rounded-lg text-green-600">
-                <CheckCircle size={24} />
-              </div>
-              <h2 className="text-2xl font-black text-gray-800 uppercase">Khóa Học Của Tôi</h2>
+        {/* 1. MY COURSES DASHBOARD (Always visible) */}
+        <section className="animate-fade-in">
+          <div className="flex items-center gap-4 mb-6">
+            <div className="p-2 bg-green-100 rounded-lg text-green-600">
+              <CheckCircle size={24} />
             </div>
+            <h2 className="text-2xl font-black text-gray-800 uppercase">Khóa Học Của Tôi</h2>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {purchasedPackages.map(id => {
-                const product = PRODUCTS.find(p => p.id === id);
-                if (!product) return null;
-                return (
-                  <div key={id} className="bg-white p-6 rounded-xl border border-green-200 shadow-sm hover:shadow-md transition-all group">
-                    <div className="flex justify-between items-start mb-4">
-                      <span className="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded uppercase">Đã sở hữu</span>
-                      <ExternalLink size={18} className="text-gray-400 group-hover:text-green-600" />
-                    </div>
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">{product.name}</h3>
-                    <p className="text-gray-500 text-sm mb-6">{product.desc}</p>
-
-                    <a
-                      href={product.deepLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block w-full py-3 bg-green-600 hover:bg-green-700 text-white text-center font-bold rounded-lg transition-colors flex items-center justify-center gap-2"
-                    >
-                      <PlayCircle size={18} /> Vào Học Ngay
-                    </a>
-                    <div className="mt-2 text-center text-xs text-gray-400">
-                      (Mở liên kết nội dung gốc)
-                    </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {purchasedPackages.map(id => {
+              const product = PRODUCTS.find(p => p.id === id);
+              if (!product) return null;
+              return (
+                <div key={id} className="bg-white p-6 rounded-xl border border-green-200 shadow-sm hover:shadow-md transition-all group">
+                  <div className="flex justify-between items-start mb-4">
+                    <span className="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded uppercase">Đã sở hữu</span>
+                    <ExternalLink size={18} className="text-gray-400 group-hover:text-green-600" />
                   </div>
-                )
-              })}
-            </div>
-            <div className="h-px bg-gray-200 w-full my-12"></div>
-          </section>
-        )}
+                  <h3 className="text-lg font-bold text-gray-900 mb-2">{product.name}</h3>
+                  <p className="text-gray-500 text-sm mb-6">{product.desc}</p>
+
+                  <a
+                    href={product.deepLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block w-full py-3 bg-green-600 hover:bg-green-700 text-white text-center font-bold rounded-lg transition-colors flex items-center justify-center gap-2"
+                  >
+                    <PlayCircle size={18} /> Vào Học Ngay
+                  </a>
+                  <div className="mt-2 text-center text-xs text-gray-400">
+                    (Mở liên kết nội dung gốc)
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+
+        <div className="h-px bg-gray-200 w-full my-12"></div>
 
 
         {/* 2. FREE MATERIALS (Always Visible) */}

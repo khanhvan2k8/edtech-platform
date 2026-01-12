@@ -148,11 +148,12 @@ export default function PaymentPage() {
 
                         <div className="bg-gradient-to-br from-blue-100 to-indigo-100 rounded-xl p-6 mb-6">
                             <Image
-                                src="/qr-mbbank.jpg"
+                                src={`https://img.vietqr.io/image/MB-0362649235-compact2.jpg?amount=${order.totalAmount}&addInfo=${encodeURIComponent(order.transferContent)}&accountName=VAN%20TIEN%20KHANH`}
                                 alt="QR MB Bank"
                                 width={300}
                                 height={300}
                                 className="mx-auto rounded-lg shadow-lg"
+                                unoptimized
                             />
                         </div>
 
