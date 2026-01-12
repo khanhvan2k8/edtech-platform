@@ -141,7 +141,7 @@ export default function Home() {
     const count = cart.length;
     if (count === 1) return 60000;
     if (count === 2) return 110000;
-    if (count >= 3) return 150000; // Special combo for 3 or more
+    if (count >= 3) return count * 50000; // 50k per course for 3+
     return 0;
   };
 
@@ -409,7 +409,9 @@ export default function Home() {
                 return (
                   <div key={id} className="flex justify-between items-center border-b border-gray-100 pb-2">
                     <span className="font-medium text-gray-700 text-sm">{product?.name}</span>
-                    <span className="text-gray-500 text-sm">60.000đ</span>
+                    <span className="text-gray-500 text-sm">
+                      {cart.length >= 3 ? '50.000đ' : (cart.length === 2 ? '55.000đ' : '60.000đ')}
+                    </span>
                   </div>
                 )
               })}

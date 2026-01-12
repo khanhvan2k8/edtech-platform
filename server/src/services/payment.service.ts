@@ -54,10 +54,14 @@ export class PaymentService {
             throw new Error('One or more courses not found');
         }
 
-        const totalAmount = courses.reduce((sum, course) => sum + course.price, 0);
-
-        // 2. Check if user already enrolled/has paid for any
-        // Skipped for brevity/complexity, usually handled by UI or idempotency in webhook.
+        let totalAmount = 0;
+        if (courses.length >= 3) {
+            totalAmount = courses.length * 50000; // Bulk discount: 50k per course
+        } else if (courses.length === 2) {
+            totalAmount = 110000; // Promo for 2 courses
+        } else {
+            totalAmount = courses.reduce((sum, course) => sum + course.price, 0);
+        }
 
         // 3. Generate unique content
         const paymentCode = await this.generateUniquePaymentCode('KH'); // e.g. KH_123ABC
