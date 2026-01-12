@@ -1,15 +1,18 @@
 "use client";
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '../../lib/api';
 
-export default function Login() {
+function LoginForm() {
     const router = useRouter();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+
+    const searchParams = useSearchParams();
+    const callbackUrl = searchParams.get('callbackUrl') || '/';
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -18,7 +21,9 @@ export default function Login() {
             const res = await api.post('/auth/login', { email, password });
             localStorage.setItem('token', res.data.token);
             localStorage.setItem('user', JSON.stringify(res.data.user));
-            window.location.href = '/'; // Refresh to update state
+
+            // Hard redirect to force state update + navigation
+            window.location.href = callbackUrl;
         } catch (err: any) {
             setError(err.response?.data?.message || 'Đăng nhập thất bại');
         } finally {
@@ -92,4 +97,12 @@ export default function Login() {
             </div>
         </div>
     );
+}
+
+export default function Login() {
+    return (
+        <Suspense>
+            <LoginForm />
+        </Suspense>
+    )
 }

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import api from '../lib/api';
+import toast from 'react-hot-toast';
 import { ArrowRight, CheckCircle, Clock, Star, Zap, ShoppingCart, Lock, PlayCircle, FileText, ExternalLink } from 'lucide-react';
 
 interface Course {
@@ -122,6 +123,19 @@ export default function Home() {
     }
   }, []);
 
+  // Load cart from localStorage on mount
+  useEffect(() => {
+    const savedCart = localStorage.getItem('cart');
+    if (savedCart) {
+      setCart(JSON.parse(savedCart));
+    }
+  }, []);
+
+  // Save cart to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem('cart', JSON.stringify(cart));
+  }, [cart]);
+
   // Pricing Logic
   const calculateTotal = () => {
     const count = cart.length;
@@ -151,28 +165,34 @@ export default function Home() {
 
     // Check if user is logged in
     if (!user) {
-      alert('⚠️ Vui lòng đăng nhập để mua khóa học!');
-      window.location.href = '/login';
+      toast.error('Vui lòng đăng nhập để thanh toán!');
+      // Redirect to login with callbackUrl to return here
+      window.location.href = `/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
       return;
     }
 
     setShowCheckout(true);
   };
 
-  const handleConfirmPayment = async () => {
-    try {
-      setShowCheckout(false);
+  const [isProcessing, setIsProcessing] = useState(false);
 
+  const handleConfirmPayment = async () => {
+    if (isProcessing) return;
+    setIsProcessing(true);
+    try {
       // Create order in backend
       const res = await api.post('/orders/create', { courseIds: cart });
       const order = res.data.order;
+
+      toast.success('Đang chuyển đến trang thanh toán...');
+      setShowCheckout(false);
 
       // Redirect to payment page
       window.location.href = `/payment/${order.id}`;
     } catch (error: any) {
       console.error('Order creation failed:', error);
-      alert(error.response?.data?.message || 'Không thể tạo đơn hàng. Vui lòng thử lại.');
-      setShowCheckout(true);
+      toast.error(error.response?.data?.message || 'Không thể tạo đơn hàng. Vui lòng thử lại.');
+      setIsProcessing(false);
     }
   };
 
@@ -406,15 +426,24 @@ export default function Home() {
             <div className="grid grid-cols-2 gap-4">
               <button
                 onClick={() => setShowCheckout(false)}
-                className="py-3 font-bold text-gray-500 hover:bg-gray-100 rounded-xl"
+                disabled={isProcessing}
+                className="py-3 font-bold text-gray-500 hover:bg-gray-100 rounded-xl disabled:opacity-50"
               >
                 Hủy bỏ
               </button>
               <button
                 onClick={handleConfirmPayment}
-                className="py-3 font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg"
+                disabled={isProcessing}
+                className="py-3 font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                Thanh toán ngay
+                {isProcessing ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Đang xử lý...
+                  </>
+                ) : (
+                  'Thanh toán ngay'
+                )}
               </button>
             </div>
           </div>
