@@ -1,0 +1,208 @@
+import { Request, Response } from 'express';
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+// Generate a short payment code (6 characters)
+const generatePaymentCode = (): string => {
+    return Math.random().toString(36).substring(2, 8).toUpperCase();
+};
+
+// Create a new order
+export const createOrder = async (req: Request, res: Response) => {
+    try {
+        const { courseIds } = req.body;
+        const userId = (req as any).user.userId; // From auth middleware
+
+        if (!courseIds || courseIds.length === 0) {
+            return res.status(400).json({ message: 'Course IDs are required' });
+        }
+
+        // Calculate total amount based on number of courses
+        const calculateTotal = (count: number): number => {
+            if (count === 1) return 60000;
+            if (count === 2) return 110000;
+            if (count >= 3) return 150000;
+            return 0;
+        };
+
+        const totalAmount = calculateTotal(courseIds.length);
+        const paymentCode = generatePaymentCode();
+        const transferContent = `EDUZONE ${paymentCode}`;
+
+        // Order expires in 30 minutes
+        const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+
+        const order = await prisma.order.create({
+            data: {
+                userId,
+                courseIds,
+                totalAmount,
+                paymentCode,
+                transferContent,
+                expiresAt,
+            },
+        });
+
+        res.status(201).json({
+            order: {
+                id: order.id,
+                paymentCode: order.paymentCode,
+                transferContent: order.transferContent,
+                totalAmount: order.totalAmount,
+                expiresAt: order.expiresAt,
+                courseIds: order.courseIds,
+            },
+        });
+    } catch (error) {
+        console.error('Create order error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+// Get order by ID
+export const getOrder = async (req: Request, res: Response) => {
+    try {
+        const { orderId } = req.params;
+
+        const order = await prisma.order.findUnique({
+            where: { id: orderId },
+            include: {
+                user: {
+                    select: { id: true, name: true, email: true },
+                },
+                transaction: true,
+            },
+        });
+
+        if (!order) {
+            return res.status(404).json({ message: 'Order not found' });
+        }
+
+        // Check if order is expired
+        if (order.status === 'PENDING' && new Date() > order.expiresAt) {
+            await prisma.order.update({
+                where: { id: orderId },
+                data: { status: 'EXPIRED' },
+            });
+            order.status = 'EXPIRED';
+        }
+
+        res.json({ order });
+    } catch (error) {
+        console.error('Get order error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+// Check payment status (manual trigger)
+export const checkPayment = async (req: Request, res: Response) => {
+    try {
+        const { orderId } = req.params;
+
+        const order = await prisma.order.findUnique({
+            where: { id: orderId },
+        });
+
+        if (!order) {
+            return res.status(404).json({ message: 'Order not found' });
+        }
+
+        if (order.status === 'PAID') {
+            return res.json({ message: 'Order already paid', order });
+        }
+
+        if (order.status === 'EXPIRED') {
+            return res.status(400).json({ message: 'Order has expired' });
+        }
+
+        // TODO: Call bank API to verify transaction
+        // For now, return pending status
+        // This will be implemented when you add Casso/Sep API key
+
+        res.json({
+            message: 'Checking payment...',
+            order,
+            note: 'Bank API integration pending. Add CASSO_API_KEY or SEP_API_KEY to .env',
+        });
+    } catch (error) {
+        console.error('Check payment error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+// Webhook handler for bank notifications (Casso/Sep)
+export const handleBankWebhook = async (req: Request, res: Response) => {
+    try {
+        const { amount, description, transactionDate } = req.body;
+
+        // Extract payment code from description (e.g., "EDUZONE ABC123")
+        const match = description.match(/EDUZONE\s+([A-Z0-9]{6})/i);
+
+        if (!match) {
+            return res.status(200).json({ message: 'Not an EduZone transaction' });
+        }
+
+        const paymentCode = match[1].toUpperCase();
+
+        // Find the order
+        const order = await prisma.order.findUnique({
+            where: { paymentCode },
+        });
+
+        if (!order) {
+            return res.status(404).json({ message: 'Order not found' });
+        }
+
+        // Verify amount matches
+        if (amount !== order.totalAmount) {
+            console.error(`Amount mismatch: expected ${order.totalAmount}, got ${amount}`);
+            return res.status(400).json({ message: 'Amount mismatch' });
+        }
+
+        // Verify order not expired
+        if (new Date() > order.expiresAt) {
+            return res.status(400).json({ message: 'Order expired' });
+        }
+
+        // Update order status to PAID
+        await prisma.order.update({
+            where: { id: order.id },
+            data: {
+                status: 'PAID',
+                paidAt: new Date(transactionDate),
+                transaction: {
+                    create: {
+                        amount,
+                        content: description,
+                        transactionDate: new Date(transactionDate),
+                    },
+                },
+            },
+        });
+
+        // Create enrollments for all courses in the order
+        for (const courseId of order.courseIds) {
+            await prisma.enrollment.findFirst({
+                where: {
+                    userId: order.userId,
+                    courseId: courseId,
+                },
+            }).then(async (existing) => {
+                if (!existing) {
+                    await prisma.enrollment.create({
+                        data: {
+                            userId: order.userId,
+                            courseId: courseId,
+                        },
+                    });
+                }
+            });
+        }
+
+        res.json({ message: 'Payment verified and courses unlocked!' });
+    } catch (error) {
+        console.error('Webhook error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};

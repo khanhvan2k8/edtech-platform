@@ -15,6 +15,7 @@ import paymentRoutes from './routes/payment.routes';
 import lessonRoutes from './routes/lesson.routes';
 import progressRoutes from './routes/progress.routes';
 import aiRoutes from './routes/ai.routes';
+import orderRoutes from './routes/order.routes';
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -23,6 +24,7 @@ app.use('/api/payment', paymentRoutes);
 app.use('/api/lessons', lessonRoutes);
 app.use('/api/progress', progressRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/orders', orderRoutes);
 
 app.get('/', (req, res) => {
   res.send('EdTech API is ready');

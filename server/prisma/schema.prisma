@@ -80,16 +80,27 @@ model CourseProgress {
 }
 
 model Order {
-  id            String        @id @default(uuid())
-  userId        String
-  user          User          @relation(fields: [userId], references: [id])
-  courseId      String?
-  totalAmount   Float
-  status        String        @default("PENDING") // Enum OrderStatus
-  paymentCode   String        @unique
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  transaction   Transaction?
+  id              String        @id @default(uuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  
+  // Courses in this order (multiple allowed)
+  courseIds       String[]      // Array of course product IDs
+  totalAmount     Float
+  
+  // Payment info
+  status          String        @default("PENDING") // PENDING, PAID, EXPIRED, CANCELLED
+  paymentMethod   String        @default("BANK_TRANSFER")
+  paymentCode     String        @unique // Short code for transfer content
+  
+  // Verification
+  transferContent String?       // Expected: "EDUZONE {paymentCode}"
+  paidAt          DateTime?
+  expiresAt       DateTime      // Order expires after 30 minutes
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  transaction     Transaction?
 }
 
 model Enrollment {

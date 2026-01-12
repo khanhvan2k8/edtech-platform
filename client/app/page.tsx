@@ -112,6 +112,15 @@ export default function Home() {
   const [cart, setCart] = useState<string[]>([]);
   const [purchasedPackages, setPurchasedPackages] = useState<string[]>([]);
   const [showCheckout, setShowCheckout] = useState(false);
+  const [user, setUser] = useState<any>(null);
+
+  // Check if user is logged in
+  useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+  }, []);
 
   // Pricing Logic
   const calculateTotal = () => {
@@ -130,12 +139,41 @@ export default function Home() {
     }
   };
 
-  const handlePurchase = () => {
-    setPurchasedPackages([...purchasedPackages, ...cart]);
-    setCart([]);
-    setShowCheckout(false);
-    alert('Thanh toán thành công! Khóa học đã được thêm vào "Khóa Học Của Tôi".');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setUser(null);
+    window.location.reload();
+  };
+
+  const handleCheckout = () => {
+    if (cart.length === 0) return;
+
+    // Check if user is logged in
+    if (!user) {
+      alert('⚠️ Vui lòng đăng nhập để mua khóa học!');
+      window.location.href = '/login';
+      return;
+    }
+
+    setShowCheckout(true);
+  };
+
+  const handleConfirmPayment = async () => {
+    try {
+      setShowCheckout(false);
+
+      // Create order in backend
+      const res = await api.post('/orders/create', { courseIds: cart });
+      const order = res.data.order;
+
+      // Redirect to payment page
+      window.location.href = `/payment/${order.id}`;
+    } catch (error: any) {
+      console.error('Order creation failed:', error);
+      alert(error.response?.data?.message || 'Không thể tạo đơn hàng. Vui lòng thử lại.');
+      setShowCheckout(true);
+    }
   };
 
   const isPurchased = (id: string) => purchasedPackages.includes(id);
@@ -148,9 +186,38 @@ export default function Home() {
       {/* Hero Banner Section */}
       <section className="bg-gradient-to-r from-indigo-900 to-blue-800 text-white py-12 px-6 relative overflow-hidden shadow-xl">
         <div className="max-w-6xl mx-auto relative z-10">
-          <div className="inline-block bg-white/10 px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest border border-white/20">
-            Nền Tảng Giáo Dục Trực Tuyến
+          <div className="flex justify-between items-start mb-4">
+            <div>
+              <div className="inline-block bg-white/10 px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest border border-white/20">
+                Nền Tảng Giáo Dục Trực Tuyến
+              </div>
+            </div>
+
+            {/* Login/Logout Button */}
+            <div className="flex items-center gap-3">
+              {user ? (
+                <>
+                  <div className="text-right">
+                    <div className="text-sm font-medium text-blue-200">Xin chào,</div>
+                    <div className="text-white font-bold">{user.name}</div>
+                  </div>
+                  <button
+                    onClick={handleLogout}
+                    className="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg font-bold text-sm border border-white/30 transition-colors"
+                  >
+                    Đăng xuất
+                  </button>
+                </>
+              ) : (
+                <Link href="/login">
+                  <button className="bg-white text-blue-600 hover:bg-blue-50 px-6 py-2 rounded-lg font-bold text-sm transition-colors shadow-lg">
+                    Đăng nhập
+                  </button>
+                </Link>
+              )}
+            </div>
           </div>
+
           <h1 className="text-4xl md:text-6xl font-black mb-4 tracking-tight">
             EduZone <span className="text-blue-400">Premium</span>
           </h1>
@@ -344,7 +411,7 @@ export default function Home() {
                 Hủy bỏ
               </button>
               <button
-                onClick={handlePurchase}
+                onClick={handleConfirmPayment}
                 className="py-3 font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg"
               >
                 Thanh toán ngay
@@ -358,7 +425,7 @@ export default function Home() {
       {!showCheckout && cart.length > 0 && (
         <div className="fixed bottom-6 right-6 z-50 animate-bounce">
           <button
-            onClick={() => setShowCheckout(true)}
+            onClick={handleCheckout}
             className="bg-red-600 text-white px-6 py-4 rounded-full font-bold shadow-2xl flex items-center gap-3 hover:bg-red-700 transition-colors"
           >
             <ShoppingCart size={24} />
