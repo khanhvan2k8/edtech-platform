@@ -63,7 +63,7 @@ export const createOrder = async (req: Request, res: Response) => {
 // Get order by ID
 export const getOrder = async (req: Request, res: Response) => {
     try {
-        const { orderId } = req.params;
+        const orderId = req.params.orderId as string;
 
         const order = await prisma.order.findUnique({
             where: { id: orderId },
@@ -98,7 +98,7 @@ export const getOrder = async (req: Request, res: Response) => {
 // Check payment status (manual trigger)
 export const checkPayment = async (req: Request, res: Response) => {
     try {
-        const { orderId } = req.params;
+        const orderId = req.params.orderId as string;
 
         const order = await prisma.order.findUnique({
             where: { id: orderId },

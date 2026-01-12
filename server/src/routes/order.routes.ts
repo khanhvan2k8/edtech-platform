@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import { createOrder, getOrder, checkPayment, handleBankWebhook } from '../controllers/order.controller';
-import { authMiddleware } from '../middlewares/auth.middleware';
+import { authenticateToken } from '../middlewares/auth.middleware';
 
 const router = Router();
 
 // Protected routes (require authentication)
-router.post('/create', authMiddleware, createOrder);
-router.get('/:orderId', authMiddleware, getOrder);
-router.post('/:orderId/check-payment', authMiddleware, checkPayment);
+router.post('/create', authenticateToken, createOrder);
+router.get('/:orderId', authenticateToken, getOrder);
+router.post('/:orderId/check-payment', authenticateToken, checkPayment);
 
 // Public webhook endpoint (called by bank API)
 router.post('/webhook/bank', handleBankWebhook);
