@@ -20,11 +20,11 @@ Price is calculated based on the number of courses in a single order:
 - **Trigger**: Purchasing >= 4 courses grants +1 Spin.
 - **Spin Logic**: Random number generator (0-100) with weighted probabilities.
     - 0-99%: 100 Points
-    - 0-2%: 200 Points
-    - 0-1%: Mystery Gift (Random 100-400 Points)
-    - 0%: 500 Points
-    - 0%: 1000 Points
-    - 0%: 10000 Points
+    - 0-60%: 200 Points
+    - 0-50%: Mystery Gift (Random 100-400 Points)
+    - 0-30%: 500 Points
+    - 0-20%: 1000 Points
+    - 0-10%: 10000 Points
 - **Reward**: Added directly to `User.points`. Logged in `PointHistory`.
 
 ### D. Login Streak
