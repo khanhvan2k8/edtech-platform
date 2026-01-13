@@ -31,7 +31,13 @@ export default function PaymentPage() {
         const fetchOrder = async () => {
             try {
                 const res = await api.get(`/orders/${orderId}`);
-                setOrder(res.data.order);
+                const orderData = res.data.data || res.data.order;
+                if (orderData) {
+                    setOrder({
+                        ...orderData,
+                        transferContent: orderData.paymentCode // Ensure content is set
+                    });
+                }
             } catch (error) {
                 console.error('Failed to fetch order:', error);
                 alert('Không tìm thấy đơn hàng');
@@ -148,7 +154,7 @@ export default function PaymentPage() {
 
                         <div className="bg-white p-4 rounded-xl border-2 border-blue-100 mb-6 relative">
                             <Image
-                                src={`https://img.vietqr.io/image/MB-0362649235-compact2.jpg?amount=${order.totalAmount}&addInfo=${encodeURIComponent(order.transferContent)}&accountName=VAN%20TIEN%20KHANH`}
+                                src={`https://img.vietqr.io/image/MB-99910022008-compact2.jpg?amount=${order.totalAmount}&addInfo=${encodeURIComponent(order.transferContent)}&accountName=VAN%20TIEN%20KHANH`}
                                 alt="QR MB Bank"
                                 width={400}
                                 height={400}
@@ -164,8 +170,8 @@ export default function PaymentPage() {
                             <p className="text-sm font-medium text-gray-600">Ngân hàng MB Bank</p>
                             <p className="text-xl font-black text-blue-900 uppercase tracking-wide">VAN TIEN KHANH</p>
                             <div className="flex items-center justify-center gap-2">
-                                <p className="text-lg font-bold text-gray-800">0362649235</p>
-                                <button onClick={() => copyToClipboard('0362649235')} className="text-blue-600 hover:text-blue-800">
+                                <p className="text-lg font-bold text-gray-800">99910022008</p>
+                                <button onClick={() => copyToClipboard('99910022008')} className="text-blue-600 hover:text-blue-800">
                                     <Copy size={16} />
                                 </button>
                             </div>

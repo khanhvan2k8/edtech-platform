@@ -15,7 +15,7 @@ export default function RewardsPage() {
     // New State for Wallet Features
     const [withdrawModalOpen, setWithdrawModalOpen] = useState(false);
     const [withdrawForm, setWithdrawForm] = useState({ amount: 10000, bankName: '', bankAccount: '', qrUrl: '' });
-    const [convertPointsValue, setConvertPointsValue] = useState(1000);
+    const [convertPointsValue, setConvertPointsValue] = useState<number | string>(1000);
 
     // Fetch User Data
     const fetchUserData = async () => {
@@ -295,7 +295,10 @@ export default function RewardsPage() {
                                             type="number"
                                             className="border rounded px-3 py-2 w-full font-bold"
                                             value={convertPointsValue}
-                                            onChange={(e) => setConvertPointsValue(parseInt(e.target.value))}
+                                            onChange={(e) => {
+                                                const val = parseInt(e.target.value);
+                                                setConvertPointsValue(isNaN(val) ? 0 : val);
+                                            }}
                                             step={100}
                                         />
                                         <button

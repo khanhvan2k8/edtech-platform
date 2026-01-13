@@ -37,7 +37,10 @@ export const getOrderStatus = async (req: Request, res: Response) => {
                 id: true,
                 status: true,
                 paymentCode: true,
-                totalAmount: true
+                totalAmount: true,
+                expiresAt: true,
+                courseIds: true,
+                userId: true
             }
         });
 
