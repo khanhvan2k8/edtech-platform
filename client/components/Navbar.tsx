@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import {
     Search, ShoppingCart, User, LogOut,
     Home, BookOpen, GraduationCap, Video,
-    FileText, Menu, X, ShoppingBag, Globe
+    FileText, Menu, X, ShoppingBag, Globe, Gift, Wallet
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -89,13 +89,21 @@ export default function Navbar() {
             <aside className={`fixed top-0 left-0 bottom-0 z-50 w-64 bg-white border-r border-gray-200 shadow-xl transition-transform duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <div className="flex flex-col h-full">
                     {/* Brand Logo */}
-                    <div className="h-16 flex items-center px-6 border-b border-gray-100 bg-gray-50">
-                        <Link href="/" className="flex items-center gap-1">
-                            <span className="text-2xl font-black tracking-tight">
+                    <div className="h-16 flex items-center px-6 border-b border-gray-100 bg-gray-50 over">
+                        <Link href="/" className="flex items-center gap-1 relative group">
+                            {/* Dino Mascot */}
+                            <img
+                                src="/dino.png"
+                                alt="EduZone Dino"
+                                className="absolute -top-5 left-8 w-8 h-8 animate-bounce"
+                                style={{ animationDuration: '2s' }}
+                            />
+
+                            <span className="text-2xl font-black tracking-tight relative z-10">
                                 <span className="text-gray-800">Edu</span>
                                 <span className="text-blue-600">Zone</span>
                             </span>
-                            <span className="text-xs font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-2 py-0.5 rounded-full">Premium</span>
+                            <span className="text-xs font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-2 py-0.5 rounded-full shadow-sm">Premium</span>
                         </Link>
                     </div>
 
@@ -118,6 +126,12 @@ export default function Navbar() {
 
                         <NavItem href="/videos" icon={<Video size={20} />} label="VIDEO BÀI GIẢNG" />
                         <NavItem href="/guide" icon={<FileText size={20} />} label="HƯỚNG DẪN" />
+
+                        <div className="pt-4 pb-2">
+                            <p className="px-4 text-xs font-black text-gray-400 uppercase tracking-widest">Tiện ích</p>
+                        </div>
+
+                        <NavItem href="/rewards" icon={<Gift size={20} />} label="QUÀ TẶNG & ĐIỂM" highlight="text-pink-600" />
                     </nav>
 
                     {/* Sidebar Footer CTA */}

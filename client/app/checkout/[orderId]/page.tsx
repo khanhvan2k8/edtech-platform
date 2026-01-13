@@ -38,24 +38,49 @@ export default function Checkout() {
 
     useEffect(() => {
         if (!orderId) return;
-        const interval = setInterval(async () => {
+
+        const fetchOrder = async () => {
             try {
-                const res = await api.get(`/payment/status/${orderId}`);
-                if (res.data.status === 'PAID') {
+                const res = await api.get(`/order/${orderId}`);
+                const order = res.data.order;
+                if (!order) return;
+
+                if (order.status === 'PAID' || order.status === 'SUCCESS') {
                     setOrderStatus('PAID');
-                    clearInterval(interval);
-                    setTimeout(() => router.push('/dashboard'), 2000); // Redirect
                 }
-                // If I update backend, I can get amount here.
-                if (res.data.paymentCode) {
-                    setPaymentInfo(res.data);
-                }
+
+                // Construct payment info expected by UI
+                setPaymentInfo({
+                    ...order,
+                    bankInfo: {
+                        bin: '970422',
+                        accountNo: '0362649235',
+                        accountName: 'VAN TIEN KHANH'
+                    }
+                });
             } catch (e) {
                 console.error(e);
             }
-        }, 2000);
+        };
+
+        // Initial fetch
+        fetchOrder();
+
+        // Poll every 3 seconds
+        const interval = setInterval(() => {
+            fetchOrder();
+            if (orderStatus === 'PAID') clearInterval(interval);
+        }, 3000);
+
         return () => clearInterval(interval);
-    }, [orderId, router]);
+    }, [orderId, orderStatus, router]);
+
+    useEffect(() => {
+        if (orderStatus === 'PAID') {
+            const tm = setTimeout(() => router.push('/dashboard'), 2000);
+            return () => clearTimeout(tm);
+        }
+    }, [orderStatus, router]);
 
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
@@ -63,8 +88,8 @@ export default function Checkout() {
                 {orderStatus === 'PAID' ? (
                     <div className="text-green-600 animate-pulse">
                         <CheckCircle className="h-20 w-20 mx-auto mb-4" />
-                        <h2 className="text-2xl font-bold">Payment Successful!</h2>
-                        <p className="text-gray-600 mt-2">Redirecting to your courses...</p>
+                        <h2 className="text-2xl font-bold">Thanh Toán Thành Công!</h2>
+                        <p className="text-gray-600 mt-2">Đang chuyển hướng...</p>
                     </div>
                 ) : (
                     <>

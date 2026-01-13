@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, Request, Response } from 'express';
 import { createOrder, getOrder, checkPayment, handleBankWebhook } from '../controllers/order.controller';
 import { authenticateToken } from '../middlewares/auth.middleware';
 
@@ -10,6 +10,6 @@ router.get('/:orderId', authenticateToken, getOrder);
 router.post('/:orderId/check-payment', authenticateToken, checkPayment);
 
 // Public webhook endpoint (called by bank API)
-router.post('/webhook/bank', handleBankWebhook);
+router.post('/webhook/bank', (req, res, next) => { handleBankWebhook(req, res).catch(next) });
 
 export default router;

@@ -45,25 +45,33 @@ export class PaymentService {
      * Create an Order for a Course
      */
     async createPaymentOrder(userId: string, courseIds: string[]) {
-        // 1. Get Courses details
-        const courses = await prisma.course.findMany({
-            where: { id: { in: courseIds } },
-        });
+        // 1. Get Courses details (Optional validation)
+        // const courses = await prisma.course.findMany({
+        //     where: { id: { in: courseIds } },
+        // });
 
-        if (courses.length !== courseIds.length) {
-            throw new Error('One or more courses not found');
-        }
+        // if (courses.length !== courseIds.length) {
+        //     console.warn('One or more courses not found in DB, proceeding anyway for legacy/hardcoded items');
+        // }
 
+        const count = courseIds.length;
         let totalAmount = 0;
-        if (courses.length >= 3) {
-            totalAmount = courses.length * 50000; // Bulk discount: 50k per course
-        } else if (courses.length === 2) {
-            totalAmount = 110000; // Promo for 2 courses
+        if (count === 1) {
+            totalAmount = 39000;
+        } else if (count === 2) {
+            totalAmount = 59000;
+        } else if (count === 3) {
+            totalAmount = 99000;
+        } else if (count === 4) {
+            totalAmount = 139000;
+        } else if (count >= 5) {
+            totalAmount = count * 30000;
         } else {
-            totalAmount = courses.reduce((sum, course) => sum + course.price, 0);
+            // Fallback
+            totalAmount = count * 39000;
         }
 
-        console.log(`[Pricing Debug] Courses: ${courses.length}, Total: ${totalAmount}`);
+        console.log(`[Pricing Debug] Courses: ${count}, Total: ${totalAmount}`);
 
         // 3. Generate unique content
         const paymentCode = await this.generateUniquePaymentCode('KH'); // e.g. KH_123ABC
@@ -156,6 +164,24 @@ export class PaymentService {
 
             // C. Grant Course Access (Enrollment)
             if (order.courseIds && order.courseIds.length > 0) {
+                // BONUS SPIN CHECK
+                if (order.courseIds.length >= 4) {
+                    await tx.user.update({
+                        where: { id: order.userId },
+                        data: { spinCount: { increment: 1 } }
+                    });
+
+                    // Optional: Log bonus
+                    await tx.pointHistory.create({
+                        data: {
+                            userId: order.userId,
+                            amount: 0,
+                            type: 'PURCHASE_BONUS',
+                            description: 'Bonus Spin for buying 4+ courses'
+                        }
+                    });
+                }
+
                 for (const cId of order.courseIds) {
                     const exists = await tx.enrollment.findUnique({
                         where: {

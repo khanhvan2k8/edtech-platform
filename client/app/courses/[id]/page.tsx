@@ -61,8 +61,8 @@ export default function CourseDetail() {
         }
 
         try {
-            const res = await api.post('/payment/create-order', { courseId: course?.id });
-            router.push(`/checkout/${res.data.orderId}`);
+            const res = await api.post('/order/create', { courseIds: [course?.id] });
+            router.push(`/checkout/${res.data.order.id}`);
         } catch (err: any) {
             alert(err.response?.data?.message || 'Failed to create order');
         }

@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey123';
 
 export const register = async (req: Request, res: Response) => {
-    const { email, password, name } = req.body;
+    const { email, password, name, phoneNumber } = req.body;
 
     try {
         const existingUser = await prisma.user.findUnique({ where: { email } });
@@ -22,8 +22,11 @@ export const register = async (req: Request, res: Response) => {
                 email,
                 password: hashedPassword,
                 name,
+                phoneNumber,
                 isVerified: true, // Auto-verified without OTP
                 role: 'STUDENT', // Default role
+                points: 0,
+                balance: 0,
             },
         });
 

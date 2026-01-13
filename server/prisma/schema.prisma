@@ -21,8 +21,21 @@ model User {
   otpExpires    DateTime?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
+  
+  // New User Fields
+  phoneNumber   String?
+  points        Int          @default(0)
+  balance       Float        @default(0)
+  spinCount     Int          @default(0) // Available spins
+  streakCount   Int          @default(0)
+  lastLogin     DateTime?
+  
+  // Relations
   orders        Order[]
   enrollments   Enrollment[]
+  pointHistory  PointHistory[]
+  withdrawals   WithdrawalRequest[]
+  vouchers      Voucher[]
 }
 
 model Course {
@@ -122,4 +135,37 @@ model Transaction {
   bankAccount     String?
   content         String
   transactionDate DateTime @default(now())
+}
+
+model PointHistory {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  amount      Int
+  type        String   // "STREAK", "SPIN", "PURCHASE_BONUS", "CONVERT", "USE"
+  description String?
+  createdAt   DateTime @default(now())
+}
+
+model WithdrawalRequest {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  amount      Float
+  bankName    String
+  bankAccount String
+  status      String   @default("PENDING") // "PENDING", "APPROVED", "REJECTED"
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Voucher {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  value       Float
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  isUsed      Boolean  @default(false)
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
 }

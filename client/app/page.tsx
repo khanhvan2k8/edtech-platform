@@ -19,7 +19,7 @@ const PRODUCTS = [
   {
     id: 'course_2k8_math_duc',
     name: '[2k8 Toán] Thầy Đỗ Văn Đức',
-    price: 60000,
+    price: 39000,
     category: '2k8_tn',
     desc: 'Khóa học Toán 12 chương trình mới - Thầy Đỗ Văn Đức (2008).',
     deepLink: 'https://khoahoc.onthis12.net/p/toan-live-i-thay-o-van-uc-chuong-trinh.html'
@@ -27,7 +27,7 @@ const PRODUCTS = [
   {
     id: 'course_2k8_phys_vta',
     name: '[2k8 Vật Lý] Thầy Vũ Tuấn Anh',
-    price: 60000,
+    price: 39000,
     category: '2k8_tn',
     desc: 'Vật Lý 12 chuyên sâu thầy Vũ Tuấn Anh.',
     deepLink: 'https://khoahoc.onthis12.net/p/vat-ly-chuyen-e-thay-vu-tuan-anh-chuong.html'
@@ -35,7 +35,7 @@ const PRODUCTS = [
   {
     id: 'course_2k8_chem_nap',
     name: '[2k8 Hóa] Thầy Nguyễn Anh Phong',
-    price: 60000,
+    price: 39000,
     category: '2k8_tn',
     desc: 'Hóa Học 12 NAP - Thầy Nguyễn Anh Phong.',
     deepLink: 'https://khoahoc.onthis12.net/p/hoa-hoc-live-i-thay-nguyen-anh-phong.html'
@@ -43,7 +43,7 @@ const PRODUCTS = [
   {
     id: 'course_2k8_bio_nghe',
     name: '[2k8 Sinh] Thầy Phan Khắc Nghệ',
-    price: 60000,
+    price: 39000,
     category: '2k8_tn',
     desc: 'Sinh Học 12 thầy Phan Khắc Nghệ (Pro S).',
     deepLink: 'https://khoahoc.onthis12.net/p/sinh-hoc-pro-s-thay-phan-khac-nghe.html'
@@ -53,7 +53,7 @@ const PRODUCTS = [
   {
     id: 'course_2k8_lit',
     name: '[2k8 Văn] Chuyên Sâu',
-    price: 60000,
+    price: 39000,
     category: '2k8_xh',
     desc: 'Tổng ôn Ngữ Văn 12 - Nghị luận xã hội & văn học.',
     deepLink: 'https://khoahoc.onthi12.net/2025/11/khoa-hoc-xps-12-chuong-trinh-moi.html'
@@ -61,7 +61,7 @@ const PRODUCTS = [
   {
     id: 'course_2k8_social',
     name: '[2k8 KHXH] Sử - Địa - GDCD',
-    price: 60000,
+    price: 39000,
     category: '2k8_xh',
     desc: 'Combo Khoa học xã hội: Lịch Sử, Địa Lý, GDCD.',
     deepLink: 'https://khoahoc.onthi12.net/2025/11/khoa-hoc-xps-12-chuong-trinh-moi.html'
@@ -69,7 +69,7 @@ const PRODUCTS = [
   {
     id: 'course_2k8_dgnl',
     name: '[2k8 ĐGNL] HSA - TSA - APT',
-    price: 60000,
+    price: 39000,
     category: '2k8_xh',
     desc: 'Luyện thi Đánh Giá Năng Lực & Tư Duy (HSA, TSA).',
     deepLink: 'https://khoahoc.onthi12.net/2025/11/khoa-hoc-xps-12-chuong-trinh-moi.html'
@@ -79,7 +79,7 @@ const PRODUCTS = [
   {
     id: 'course_english_combo',
     name: '[Combo] Tiếng Anh Cơ Bản',
-    price: 60000,
+    price: 39000,
     category: 'English',
     desc: 'Trọn bộ lấy gốc Tiếng Anh toàn diện.',
     deepLink: 'https://docs.google.com/spreadsheets/d/1o_vTxXjMJ8qhtEtlCBe2nnQdXbAT1uV-wGVwqLyNTk4/edit#gid=0'
@@ -87,7 +87,7 @@ const PRODUCTS = [
   {
     id: 'course_english_ielts',
     name: 'IELTS Thần Tốc 6.0++',
-    price: 60000,
+    price: 39000,
     category: 'English',
     desc: 'Lộ trình chinh phục IELTS 6.0+ cấp tốc.',
     deepLink: 'https://docs.google.com/spreadsheets/d/1_HWBAACy9eO0x6DvVGzMEI7FBa5bqMaKi3QYaFinlzU/edit#gid=0'
@@ -95,7 +95,7 @@ const PRODUCTS = [
   {
     id: 'course_english_toeic',
     name: 'Luyện Thi TOEIC 450-650+',
-    price: 60000,
+    price: 39000,
     category: 'English',
     desc: 'Mục tiêu 450-650+ TOEIC cho người mới bắt đầu.',
     deepLink: 'https://docs.google.com/spreadsheets/d/1KsVMZIiSWOrB9_moWPQk-plfvXWmpVZQDtOIIJAFX3o/edit#gid=0'
@@ -139,9 +139,11 @@ export default function Home() {
   // Pricing Logic
   const calculateTotal = () => {
     const count = cart.length;
-    if (count === 1) return 60000;
-    if (count === 2) return 110000;
-    if (count >= 3) return count * 50000; // 50k per course for 3+
+    if (count === 1) return 39000;
+    if (count === 2) return 59000;
+    if (count === 3) return 99000;
+    if (count === 4) return 139000;
+    if (count >= 5) return count * 30000;
     return 0;
   };
 
@@ -410,7 +412,7 @@ export default function Home() {
                   <div key={id} className="flex justify-between items-center border-b border-gray-100 pb-2">
                     <span className="font-medium text-gray-700 text-sm">{product?.name}</span>
                     <span className="text-gray-500 text-sm">
-                      {cart.length >= 3 ? '50.000đ' : (cart.length === 2 ? '55.000đ' : '60.000đ')}
+                      {cart.length >= 5 ? '30.000đ' : 'Theo gói'}
                     </span>
                   </div>
                 )

@@ -1,3 +1,5 @@
+import { Request, Response } from 'express';
+import { PrismaClient } from '@prisma/client';
 import { PaymentService } from '../services/payment.service';
 
 const prisma = new PrismaClient();
@@ -14,16 +16,24 @@ export const createOrder = async (req: Request, res: Response) => {
         }
 
         // Use PaymentService to handle logic (pricing, validation, code generation)
-        const order = await paymentService.createPaymentOrder(userId, courseIds);
+        const paymentResult = await paymentService.createPaymentOrder(userId, courseIds);
+
+        // Fetch full order to return complete details
+        const fullOrder = await prisma.order.findUnique({
+            where: { id: paymentResult.orderId }
+        });
+
+        if (!fullOrder) throw new Error("Order creation failed");
 
         res.status(201).json({
             order: {
-                id: order.id,
-                paymentCode: order.paymentCode,
-                transferContent: order.transferContent,
-                totalAmount: order.totalAmount,
-                expiresAt: order.expiresAt,
-                courseIds: order.courseIds,
+                id: fullOrder.id,
+                paymentCode: fullOrder.paymentCode,
+                transferContent: fullOrder.transferContent,
+                totalAmount: fullOrder.totalAmount,
+                expiresAt: fullOrder.expiresAt,
+                courseIds: fullOrder.courseIds,
+                qrUrl: paymentResult.qrUrl
             },
         });
     } catch (error: any) {
