@@ -89,30 +89,18 @@ export default function Navbar() {
             <aside className={`fixed top-0 left-0 bottom-0 z-50 w-64 bg-white border-r border-gray-200 shadow-xl transition-transform duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <div className="flex flex-col h-full">
                     {/* Brand Logo */}
-                    <div className="h-16 flex items-center px-6 border-b border-gray-100 bg-gray-50 overflow-hidden relative">
-                        <style>{`
-                            @keyframes dinoWalk {
-                                0% { transform: translateX(0) scaleX(1); }
-                                45% { transform: translateX(80px) scaleX(1); }
-                                50% { transform: translateX(80px) scaleX(-1); }
-                                95% { transform: translateX(0) scaleX(-1); }
-                                100% { transform: translateX(0) scaleX(1); }
-                            }
-                        `}</style>
-                        <Link href="/" className="flex items-center gap-1 relative group w-full">
-                            {/* Dino Mascot */}
-                            <img
-                                src="/dino-3d.png"
-                                alt="EduZone Dino"
-                                className="absolute -top-6 left-0 w-10 h-10 z-20"
-                                style={{ animation: 'dinoWalk 8s infinite linear' }}
-                            />
-
-                            <span className="text-2xl font-black tracking-tight relative z-10">
-                                <span className="text-gray-800">Edu</span>
-                                <span className="text-blue-600">Zone</span>
-                            </span>
-                            <span className="text-xs font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-2 py-0.5 rounded-full shadow-sm relative z-10">Premium</span>
+                    <div className="h-16 flex items-center px-6 border-b border-gray-100 bg-gray-50 relative">
+                        <Link href="/" className="flex items-center gap-2 group w-full">
+                            <div className="p-2 bg-blue-600 text-white rounded-lg shadow-md group-hover:scale-110 transition-transform">
+                                <GraduationCap size={24} />
+                            </div>
+                            <div className="flex flex-col">
+                                <span className="text-xl font-black tracking-tight leading-none">
+                                    <span className="text-gray-800">Edu</span>
+                                    <span className="text-blue-600">Zone</span>
+                                </span>
+                                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-0.5">Learning</span>
+                            </div>
                         </Link>
                     </div>
 

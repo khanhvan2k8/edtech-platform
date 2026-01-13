@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import api from '../lib/api';
 import toast from 'react-hot-toast';
-import { ArrowRight, CheckCircle, Clock, Star, Zap, ShoppingCart, Lock, PlayCircle, FileText, ExternalLink } from 'lucide-react';
+import { ArrowRight, CheckCircle, Clock, Star, Zap, ShoppingCart, Lock, PlayCircle, FileText, ExternalLink, LogOut } from 'lucide-react';
 
 interface Course {
   id: string;
@@ -206,49 +206,79 @@ export default function Home() {
     <div className="min-h-screen pt-16 lg:pl-64 pb-24 bg-gray-50">
 
       {/* Hero Banner Section */}
-      <section className="bg-gradient-to-r from-indigo-900 to-blue-800 text-white py-12 px-6 relative overflow-hidden shadow-xl">
-        <div className="max-w-6xl mx-auto relative z-10">
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <div className="inline-block bg-white/10 px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest border border-white/20">
-                Nền Tảng Giáo Dục Trực Tuyến
-              </div>
+      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-900 via-blue-900 to-blue-800 text-white py-16 px-6 lg:rounded-bl-[4rem] shadow-2xl">
+
+        {/* Animated Background Particles */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-10 left-10 w-32 h-32 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+          <div className="absolute top-10 right-10 w-32 h-32 bg-yellow-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+          <div className="absolute -bottom-8 left-20 w-32 h-32 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+          {/* Grid Pattern */}
+          <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] opacity-10"></div>
+        </div>
+
+        <div className="max-w-6xl mx-auto relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+          <div className="flex-1 space-y-4">
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border border-white/10 shadow-lg animate-fade-in-up">
+              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+              Nền Tảng Giáo Dục Trực Tuyến
             </div>
 
-            {/* Login/Logout Button */}
-            <div className="flex items-center gap-3">
-              {user ? (
-                <>
-                  <div className="text-right">
-                    <div className="text-sm font-medium text-blue-200">Xin chào,</div>
-                    <div className="text-white font-bold">{user.name}</div>
-                  </div>
-                  <button
-                    onClick={handleLogout}
-                    className="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg font-bold text-sm border border-white/30 transition-colors"
-                  >
-                    Đăng xuất
-                  </button>
-                </>
-              ) : (
+            <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight animate-fade-in-up animation-delay-100">
+              EduZone <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 to-cyan-200">Premium</span>
+            </h1>
+
+            <p className="text-blue-100/90 text-lg md:text-xl font-medium max-w-lg leading-relaxed animate-fade-in-up animation-delay-200">
+              Kho tài liệu và khóa học chất lượng cao. Ôn thi THPTQG, Tiếng Anh và Kỹ năng mềm.
+            </p>
+
+            <div className="flex gap-3 pt-2 animate-fade-in-up animation-delay-300">
+              {!user ? (
                 <Link href="/login">
-                  <button className="bg-white text-blue-600 hover:bg-blue-50 px-6 py-2 rounded-lg font-bold text-sm transition-colors shadow-lg">
-                    Đăng nhập
+                  <button className="bg-white text-blue-900 hover:bg-blue-50 px-8 py-3 rounded-xl font-bold text-sm transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 active:scale-95 flex items-center gap-2">
+                    <Zap size={18} className="fill-blue-600 text-blue-600" /> Tham Gia Ngay
                   </button>
                 </Link>
+              ) : (
+                <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md p-2 pl-4 rounded-xl border border-white/10">
+                  <div>
+                    <div className="text-xs text-blue-200 font-medium">Xin chào,</div>
+                    <div className="font-bold text-white">{user.name}</div>
+                  </div>
+                  <button onClick={handleLogout} className="bg-white/20 hover:bg-white/30 p-2 rounded-lg transition-colors">
+                    <LogOut size={18} className="text-white" />
+                  </button>
+                </div>
               )}
             </div>
           </div>
 
-          <h1 className="text-4xl md:text-6xl font-black mb-4 tracking-tight">
-            EduZone <span className="text-blue-400">Premium</span>
-          </h1>
-          <p className="text-blue-100 text-lg max-w-lg font-medium">
-            Kho tài liệu và khóa học chất lượng cao dành cho học sinh, sinh viên.
-          </p>
+          {/* Decorative 3D Element Placeholders */}
+          <div className="hidden md:block relative animate-float">
+            <div className="relative w-64 h-64">
+              <div className="absolute inset-0 bg-blue-500 rounded-full mix-blend-screen filter blur-3xl opacity-30"></div>
+              <div className="relative bg-white/10 backdrop-blur-lg border border-white/20 p-6 rounded-2xl shadow-2xl skew-y-3 rotate-3 transform transition-transform hover:rotate-0 hover:skew-y-0">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center text-white"><Star fill="white" size={20} /></div>
+                  <div>
+                    <div className="h-2 w-20 bg-white/50 rounded mb-1"></div>
+                    <div className="h-2 w-12 bg-white/30 rounded"></div>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="h-2 w-full bg-white/20 rounded"></div>
+                  <div className="h-2 w-full bg-white/20 rounded"></div>
+                  <div className="h-2 w-3/4 bg-white/20 rounded"></div>
+                </div>
+                <div className="mt-4 flex gap-2">
+                  <div className="h-8 w-8 rounded-full bg-white/20"></div>
+                  <div className="h-8 w-8 rounded-full bg-white/20"></div>
+                  <div className="h-8 w-8 rounded-full bg-white/20"></div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        {/* Decor */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl mix-blend-overlay -mr-20 -mt-20"></div>
       </section>
 
       {/* Main Content Area */}
