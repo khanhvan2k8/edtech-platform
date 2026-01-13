@@ -60,9 +60,9 @@ export const register = async (req: Request, res: Response) => {
             token,
             user: { id: user.id, username: user.username, email: user.email, name: user.name, role: user.role }
         });
-    } catch (error) {
+    } catch (error: any) {
         console.error("Register Error:", error);
-        res.status(500).json({ message: 'Server error' });
+        res.status(500).json({ message: error.message || 'Server error', details: error });
     }
 };
 
