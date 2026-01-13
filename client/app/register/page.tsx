@@ -50,7 +50,8 @@ export default function Register() {
             const res = await api.post('/auth/register', {
                 name: form.name,
                 email: form.email,
-                password: form.password
+                password: form.password,
+                username: form.email.split('@')[0], // Auto-generate username from email
             });
 
             // Auto-login after registration (backend returns token)
