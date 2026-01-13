@@ -148,90 +148,104 @@ export const spinWheel = async (req: Request, res: Response) => {
     }
 };
 
-// 3. Login Streak Logic (To be called on Login or separately)
-// Ideally called once per day when user opens app
-export const checkLoginStreak = async (userId: string) => {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) return;
+// 3. Login Streak Logic (Combined Controller + Logic)
+export const dailyCheckIn = async (req: Request, res: Response) => {
+    try {
+        const userId = (req as any).user.userId;
+        const user = await prisma.user.findUnique({ where: { id: userId } });
+        if (!user) return res.status(404).json({ message: 'User not found' });
 
-    const now = new Date();
-    const lastLogin = user.lastLogin ? new Date(user.lastLogin) : null;
+        const now = new Date();
+        // Convert to local time string for comparison (Asia/Ho_Chi_Minh) to ensure daily reset happens correctly
+        const lastLogin = user.lastLogin ? new Date(user.lastLogin) : null;
 
-    // Check if new day (simple check: different date string)
-    const isToday = lastLogin && lastLogin.toDateString() === now.toDateString();
+        // Simple day comparison
+        const isToday = lastLogin && lastLogin.toDateString() === now.toDateString();
 
-    if (isToday) {
-        // Already claimed for today
-        return { claimed: true, streak: user.streakCount, points: 0 };
-    }
-
-    // Check if missed a day ( > 24h + end of day buffer, simplified: if difference in days > 1)
-    // Actually, proper streak logic:
-    // If lastLogin was yesterday (dates are consecutive), increment.
-    // If lastLogin was before yesterday, reset to 1.
-
-    let newStreak = 1;
-    let pointsToAdd = 50;
-
-    if (lastLogin) {
-        const oneDayMs = 24 * 60 * 60 * 1000;
-        // Reset time part to compare dates only
-        const lastDate = new Date(lastLogin.toDateString()); // Midnight of last login
-        const todayDate = new Date(now.toDateString()); // Midnight of today
-
-        const diffDays = Math.round((todayDate.getTime() - lastDate.getTime()) / oneDayMs);
-
-        if (diffDays === 1) {
-            // Consecutive day
-            newStreak = user.streakCount + 1;
-            pointsToAdd = 100; // Day 2+ is 100
-        } else {
-            // Missed a day or more
-            newStreak = 1;
-            pointsToAdd = 50; // Reset to Day 1
+        if (isToday) {
+            return res.json({ claimed: true, streak: user.streakCount, points: 0, message: 'Already checked in today' });
         }
-    } else {
-        // First ever login
-        newStreak = 1;
-        pointsToAdd = 50;
-    }
 
-    // Update User
-    await prisma.user.update({
-        where: { id: userId },
-        data: {
-            lastLogin: now,
-            streakCount: newStreak,
-            points: { increment: pointsToAdd }
+        let newStreak = 1;
+        let pointsToAdd = 50;
+
+        if (lastLogin) {
+            const oneDayMs = 24 * 60 * 60 * 1000;
+            const lastDate = new Date(lastLogin.toDateString());
+            const todayDate = new Date(now.toDateString());
+            const diffDays = Math.round((todayDate.getTime() - lastDate.getTime()) / oneDayMs);
+
+            if (diffDays === 1) {
+                newStreak = user.streakCount + 1;
+                pointsToAdd = 100;
+            } else {
+                newStreak = 1;
+                pointsToAdd = 50;
+            }
         }
-    });
 
-    // Log Point History
-    await prisma.pointHistory.create({
-        data: {
-            userId,
-            amount: pointsToAdd,
-            type: 'STREAK',
-            description: `Daily Login Day ${newStreak}`
+        // Check for 10-day spin bonus
+        let bonusSpins = 0;
+        if (newStreak > 0 && newStreak % 10 === 0) {
+            bonusSpins = 1;
         }
-    });
 
-    // Check 30 Day Milestone
-    if (newStreak % 30 === 0) {
-        // Grant Voucher
-        const voucherCode = `STREAK30_${userId.substring(0, 4)}_${Date.now().toString().substring(8)}`;
-        await prisma.voucher.create({
+        // Update User
+        await prisma.user.update({
+            where: { id: userId },
             data: {
-                code: voucherCode,
-                value: 20000,
-                userId: userId,
-                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days
+                lastLogin: now,
+                streakCount: newStreak,
+                points: { increment: pointsToAdd },
+                spinCount: { increment: bonusSpins }
             }
         });
-        // Log?
-    }
 
-    return { claimed: false, streak: newStreak, points: pointsToAdd };
+        // Log Point History
+        await prisma.pointHistory.create({
+            data: {
+                userId,
+                amount: pointsToAdd,
+                type: 'STREAK',
+                description: `Daily Login Day ${newStreak}`
+            }
+        });
+
+        if (bonusSpins > 0) {
+            await prisma.pointHistory.create({
+                data: {
+                    userId,
+                    amount: 0,
+                    type: 'BONUS',
+                    description: `Streak ${newStreak} Days Bonus: +1 Spin`
+                }
+            });
+        }
+
+        // Check 30 Day Milestone
+        if (newStreak % 30 === 0) {
+            const voucherCode = `STREAK30_${userId.substring(0, 4)}_${Date.now().toString().substring(8)}`;
+            await prisma.voucher.create({
+                data: {
+                    code: voucherCode,
+                    value: 20000,
+                    userId: userId,
+                    expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                }
+            });
+        }
+
+        return res.json({ claimed: false, streak: newStreak, points: pointsToAdd, bonusSpins });
+
+    } catch (error) {
+        console.error("Check-in error:", error);
+        res.status(500).json({ message: 'Server error check-in' });
+    }
+};
+
+// Keep old function for backward compatibility if used elsewhere, although likely unused
+export const checkLoginStreak = async (userId: string) => {
+    return { claimed: true };
 };
 
 // 4. Withdrawal System

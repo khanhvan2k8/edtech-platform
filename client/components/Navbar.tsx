@@ -128,7 +128,7 @@ export default function Navbar() {
                             <p className="px-4 text-xs font-black text-gray-400 uppercase tracking-widest">Tiện ích</p>
                         </div>
 
-                        <NavItem href="/rewards" icon={<Gift size={20} />} label="QUÀ TẶNG & ĐIỂM" highlight="text-pink-600" />
+                        <NavItem href="/rewards" icon={<Gift size={20} />} label="QUÀ TẶNG & ĐIỂM" highlight="text-red-600 animate-pulse font-black" />
                     </nav>
 
                     {/* Sidebar Footer CTA */}

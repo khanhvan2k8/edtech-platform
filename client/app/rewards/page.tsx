@@ -11,6 +11,7 @@ export default function RewardsPage() {
     const [loading, setLoading] = useState(true);
     const [spinning, setSpinning] = useState(false);
     const [spinResult, setSpinResult] = useState<{ rewardValue: number, message: string } | null>(null);
+    const [rotation, setRotation] = useState(0);
 
     // New State for Wallet Features
     const [withdrawModalOpen, setWithdrawModalOpen] = useState(false);
@@ -22,7 +23,8 @@ export default function RewardsPage() {
         try {
             const token = localStorage.getItem('token');
             if (!token) {
-                router.push('/login');
+                // If checking auth on protected page, redirect. If public page, just ignore.
+                // router.push('/login'); 
                 return;
             }
 
@@ -53,30 +55,58 @@ export default function RewardsPage() {
         setSpinning(true);
         setSpinResult(null);
 
-        // Simulate animation
-        setTimeout(async () => {
-            try {
-                const token = localStorage.getItem('token');
-                const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-                const res = await fetch(`${API_URL}/gamification/spin`, {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
+        try {
+            const token = localStorage.getItem('token');
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+            const res = await fetch(`${API_URL}/gamification/spin`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
 
-                const data = await res.json();
-                if (data.success) {
+            const data = await res.json();
+
+            if (data.success) {
+                // Determine target segment
+                // Segments: 100(30), 200(90), ???(150), 500(210), 1K(270), 10K(330)
+                let targetDeg = 0;
+                const r = data.rewardValue;
+                const msg = data.message;
+
+                if (r === 100) targetDeg = 30;
+                else if (r === 200) targetDeg = 90;
+                else if (msg.includes('Mystery')) targetDeg = 150;
+                else if (r === 500) targetDeg = 210;
+                else if (r === 1000) targetDeg = 270;
+                else if (r === 10000) targetDeg = 330;
+                else targetDeg = 30; // Default fallback
+
+                // Calculate rotation to land with targetDeg at TOP (0 deg)
+                // Wheel rotates CLOCKWISE. 
+                // To bring 30deg to 0deg, we need to effectively be at -30deg (or 330deg).
+                // Formula: TargetPos = 360 - targetDeg.
+
+                const landingPos = 360 - targetDeg;
+                const randomOffset = (Math.random() * 40) - 20; // +/- 20deg randomness
+                const newRotation = rotation + (360 * 5) + landingPos + randomOffset; // 5 spins min
+
+                setRotation(newRotation);
+
+                // Wait for animation to finish (4000ms)
+                setTimeout(() => {
                     setSpinResult(data);
+                    setSpinning(false);
                     fetchUserData(); // Refresh points
-                } else {
-                    alert(data.message || 'Spin failed');
-                }
-            } catch (error) {
-                console.error(error);
-                alert('Connection error');
-            } finally {
+                }, 4000);
+
+            } else {
+                alert(data.message || 'Spin failed');
                 setSpinning(false);
             }
-        }, 2000);
+        } catch (error) {
+            console.error(error);
+            alert('Connection error');
+            setSpinning(false);
+        }
     };
 
     // Daily Checkin Function
@@ -213,31 +243,70 @@ export default function RewardsPage() {
                 <div className="p-8">
                     {/* SPIN TAB */}
                     {activeTab === 'spin' && (
-                        <div className="text-center max-w-lg mx-auto">
-                            <h3 className="text-2xl font-black text-gray-800 mb-4">Vòng Quay May Mắn</h3>
-                            <div className="relative w-64 h-64 mx-auto mb-8 bg-gray-100 rounded-full border-8 border-yellow-400 flex items-center justify-center shadow-inner">
-                                {spinning ? (
-                                    <div className="animate-spin text-4xl">🎡</div>
-                                ) : (
-                                    <div className="text-4xl">🎁</div>
-                                )}
+                        <div className="text-center max-w-lg mx-auto overflow-hidden">
+                            <h3 className="text-2xl font-black text-gray-800 mb-4 uppercase">Vòng Quay May Mắn</h3>
+
+                            <div className="relative w-80 h-80 mx-auto mb-8">
+                                {/* Pointer (Red Needle) */}
+                                <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 z-20 w-8 h-10">
+                                    <div className="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[30px] border-t-red-600 drop-shadow-md"></div>
+                                </div>
+
+                                {/* The Wheel */}
+                                <div
+                                    className="w-full h-full rounded-full border-4 border-white shadow-2xl relative overflow-hidden transition-transform duration-[4000ms] cubic-bezier(0.2, 0.8, 0.2, 1)"
+                                    style={{
+                                        transform: `rotate(${rotation}deg)`,
+                                        background: 'conic-gradient(from 0deg, #3b82f6 0deg 60deg, #10b981 60deg 120deg, #f59e0b 120deg 180deg, #ef4444 180deg 240deg, #8b5cf6 240deg 300deg, #ec4899 300deg 360deg)'
+                                    }}
+                                >
+                                    {/* Wheel Segments Text */}
+                                    {[
+                                        { val: '100', label: 'PTS', deg: 30 },
+                                        { val: '200', label: 'PTS', deg: 90 },
+                                        { val: '???', label: 'GIFT', deg: 150 },
+                                        { val: '500', label: 'PTS', deg: 210 },
+                                        { val: '1K', label: 'PTS', deg: 270 },
+                                        { val: '10K', label: 'PTS', deg: 330 },
+                                    ].map((seg, i) => (
+                                        <div
+                                            key={i}
+                                            className="absolute w-full h-full top-0 left-0 flex justify-center pt-4"
+                                            style={{ transform: `rotate(${seg.deg}deg)` }}
+                                        >
+                                            <div className="text-white font-black text-lg drop-shadow-md transform -translate-y-2" style={{ textShadow: '1px 1px 2px rgba(0,0,0,0.5)' }}>
+                                                <div className="leading-none">{seg.val}</div>
+                                                <div className="text-[10px] opacity-90">{seg.label}</div>
+                                            </div>
+                                        </div>
+                                    ))}
+
+                                    {/* Center Decor */}
+                                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-white rounded-full border-4 border-gray-200 z-10 shadow-inner flex items-center justify-center">
+                                        <span className="text-xl">🎰</span>
+                                    </div>
+                                </div>
                             </div>
 
-                            {spinResult && (
-                                <div className="bg-green-100 text-green-800 p-4 rounded-xl mb-4 animate-bounce">
-                                    <p className="font-bold">🎉 Chúc mừng! {spinResult.message}</p>
+                            {spinResult && !spinning && (
+                                <div className="bg-green-100 border-2 border-green-400 text-green-800 p-6 rounded-2xl mb-8 animate-bounce shadow-lg">
+                                    <h4 className="text-xl font-black mb-1">🎉 CHÚC MỪNG BẠN!</h4>
+                                    <p className="font-medium text-lg">{spinResult.message}</p>
                                 </div>
                             )}
 
                             <button
                                 onClick={handleSpin}
                                 disabled={user?.spinCount <= 0 || spinning}
-                                className="w-full py-4 bg-gradient-to-r from-yellow-500 to-orange-600 text-white font-black text-xl rounded-2xl shadow-lg hover:scale-105 transition-transform disabled:opacity-50 disabled:scale-100"
+                                className="w-full py-4 bg-gradient-to-r from-red-500 to-pink-600 text-white font-black text-xl rounded-2xl shadow-xl hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:scale-100 disabled:cursor-not-allowed border-b-4 border-red-800"
                             >
-                                {spinning ? 'Đang quay...' : 'QUAY NGAY'}
+                                {spinning ? 'ĐANG QUAY...' : 'QUAY THƯỞNG NGAY'}
                             </button>
+
                             {user?.spinCount <= 0 && (
-                                <p className="mt-4 text-sm text-gray-500">Mua thêm khóa học (4+) để nhận lượt quay!</p>
+                                <div className="mt-4 p-3 bg-blue-50 rounded-xl border border-blue-100">
+                                    <p className="text-sm text-blue-800 font-bold">💡 Mẹo: Đăng nhập liên tục 10 ngày để nhận thêm lượt quay!</p>
+                                </div>
                             )}
                         </div>
                     )}
