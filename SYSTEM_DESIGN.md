@@ -19,12 +19,12 @@ Price is calculated based on the number of courses in a single order:
 ### C. Lucky Spin (Vòng Quay)
 - **Trigger**: Purchasing >= 4 courses grants +1 Spin.
 - **Spin Logic**: Random number generator (0-100) with weighted probabilities.
-    - 0-45%: 100 Points
-    - 45-80%: 200 Points
-    - 80-95%: Mystery Gift (Random 100-400 Points)
-    - 95-98%: 500 Points
-    - 98-99.5%: 1000 Points
-    - 99.5-100%: 10000 Points
+    - 0-99%: 100 Points
+    - 0-2%: 200 Points
+    - 0-1%: Mystery Gift (Random 100-400 Points)
+    - 0%: 500 Points
+    - 0%: 1000 Points
+    - 0%: 10000 Points
 - **Reward**: Added directly to `User.points`. Logged in `PointHistory`.
 
 ### D. Login Streak

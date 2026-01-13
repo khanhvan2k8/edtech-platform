@@ -13,6 +13,7 @@ function LoginForm() {
 
     const searchParams = useSearchParams();
     const callbackUrl = searchParams.get('callbackUrl') || '/';
+    const isExpired = searchParams.get('expired') === 'true';
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -45,6 +46,12 @@ function LoginForm() {
                         Chào mừng trở lại! Đăng nhập để tiếp tục
                     </p>
                 </div>
+
+                {isExpired && (
+                    <div className="bg-yellow-50 border-2 border-yellow-300 text-yellow-800 px-4 py-3 rounded-lg text-center text-sm font-medium animate-pulse">
+                        🔒 Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!
+                    </div>
+                )}
 
                 <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
                     {error && (
