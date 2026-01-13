@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { PaymentService } from '../services/payment.service';
+import { googleSheetService } from '../services/googleSheet.service';
 
 const prisma = new PrismaClient();
 const paymentService = new PaymentService();
@@ -148,7 +149,7 @@ export const handleBankWebhook = async (req: Request, res: Response) => {
         }
 
         // Update order status to PAID
-        await prisma.order.update({
+        const updatedOrder = await prisma.order.update({
             where: { id: order.id },
             data: {
                 status: 'PAID',
@@ -161,7 +162,18 @@ export const handleBankWebhook = async (req: Request, res: Response) => {
                     },
                 },
             },
+            include: { user: true } // Fetch user to get username
         });
+
+        // Log to Google Sheets
+        googleSheetService.appendOrder({
+            orderId: updatedOrder.id,
+            username: updatedOrder.user.username || updatedOrder.user.email,
+            courseIds: updatedOrder.courseIds,
+            amount: updatedOrder.totalAmount,
+            paymentCode: updatedOrder.paymentCode,
+            paidAt: updatedOrder.paidAt || new Date()
+        }).catch(err => console.error("Sheet Sync Error:", err));
 
         // Create enrollments for all courses in the order
         for (const courseId of order.courseIds) {
