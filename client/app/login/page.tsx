@@ -19,7 +19,7 @@ function LoginForm() {
         e.preventDefault();
         try {
             setLoading(true);
-            const res = await api.post('/auth/login', { email, password });
+            const res = await api.post('/auth/login', { identifier: email, password });
             localStorage.setItem('token', res.data.token);
             localStorage.setItem('user', JSON.stringify(res.data.user));
 
