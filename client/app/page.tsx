@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import api from '../lib/api';
 import toast from 'react-hot-toast';
-import { ArrowRight, CheckCircle, Clock, Star, Zap, ShoppingCart, Lock, PlayCircle, FileText, ExternalLink, LogOut } from 'lucide-react';
+import { ArrowRight, CheckCircle, Clock, Star, Zap, ShoppingCart, Lock, PlayCircle, FileText, ExternalLink, LogOut, TrendingUp, Users, Award, Wallet } from 'lucide-react';
+import Snowfall from 'react-snowfall';
 
 interface Course {
   id: string;
@@ -13,114 +14,88 @@ interface Course {
   thumbnail: string;
 }
 
-// Define the granular purchasable products with DEEP CONTENT LINKS
-const PRODUCTS = [
-  // 2k8 Natural Sciences (KHTN)
-  {
-    id: 'course_2k8_math_duc',
-    name: '[2k8 Toán] Thầy Đỗ Văn Đức',
-    price: 39000,
-    category: '2k8_tn',
-    desc: 'Khóa học Toán 12 chương trình mới - Thầy Đỗ Văn Đức (2008).',
-    deepLink: 'https://khoahoc.onthis12.net/p/toan-live-i-thay-o-van-uc-chuong-trinh.html'
-  },
-  {
-    id: 'course_2k8_phys_vta',
-    name: '[2k8 Vật Lý] Thầy Vũ Tuấn Anh',
-    price: 39000,
-    category: '2k8_tn',
-    desc: 'Vật Lý 12 chuyên sâu thầy Vũ Tuấn Anh.',
-    deepLink: 'https://khoahoc.onthis12.net/p/vat-ly-chuyen-e-thay-vu-tuan-anh-chuong.html'
-  },
-  {
-    id: 'course_2k8_chem_nap',
-    name: '[2k8 Hóa] Thầy Nguyễn Anh Phong',
-    price: 39000,
-    category: '2k8_tn',
-    desc: 'Hóa Học 12 NAP - Thầy Nguyễn Anh Phong.',
-    deepLink: 'https://khoahoc.onthis12.net/p/hoa-hoc-live-i-thay-nguyen-anh-phong.html'
-  },
-  {
-    id: 'course_2k8_bio_nghe',
-    name: '[2k8 Sinh] Thầy Phan Khắc Nghệ',
-    price: 39000,
-    category: '2k8_tn',
-    desc: 'Sinh Học 12 thầy Phan Khắc Nghệ (Pro S).',
-    deepLink: 'https://khoahoc.onthis12.net/p/sinh-hoc-pro-s-thay-phan-khac-nghe.html'
-  },
-
-  // 2k8 Social Sciences (KHXH) & DGNL
-  {
-    id: 'course_2k8_lit',
-    name: '[2k8 Văn] Chuyên Sâu',
-    price: 39000,
-    category: '2k8_xh',
-    desc: 'Tổng ôn Ngữ Văn 12 - Nghị luận xã hội & văn học.',
-    deepLink: 'https://khoahoc.onthi12.net/2025/11/khoa-hoc-xps-12-chuong-trinh-moi.html'
-  },
-  {
-    id: 'course_2k8_social',
-    name: '[2k8 KHXH] Sử - Địa - GDCD',
-    price: 39000,
-    category: '2k8_xh',
-    desc: 'Combo Khoa học xã hội: Lịch Sử, Địa Lý, GDCD.',
-    deepLink: 'https://khoahoc.onthi12.net/2025/11/khoa-hoc-xps-12-chuong-trinh-moi.html'
-  },
-  {
-    id: 'course_2k8_dgnl',
-    name: '[2k8 ĐGNL] HSA - TSA - APT',
-    price: 39000,
-    category: '2k8_xh',
-    desc: 'Luyện thi Đánh Giá Năng Lực & Tư Duy (HSA, TSA).',
-    deepLink: 'https://khoahoc.onthi12.net/2025/11/khoa-hoc-xps-12-chuong-trinh-moi.html'
-  },
-
-  // English - Direct Google Sheet Links
-  {
-    id: 'course_english_combo',
-    name: '[Combo] Tiếng Anh Cơ Bản',
-    price: 39000,
-    category: 'English',
-    desc: 'Trọn bộ lấy gốc Tiếng Anh toàn diện.',
-    deepLink: 'https://docs.google.com/spreadsheets/d/1o_vTxXjMJ8qhtEtlCBe2nnQdXbAT1uV-wGVwqLyNTk4/edit#gid=0'
-  },
-  {
-    id: 'course_english_ielts',
-    name: 'IELTS Thần Tốc 6.0++',
-    price: 39000,
-    category: 'English',
-    desc: 'Lộ trình chinh phục IELTS 6.0+ cấp tốc.',
-    deepLink: 'https://docs.google.com/spreadsheets/d/1_HWBAACy9eO0x6DvVGzMEI7FBa5bqMaKi3QYaFinlzU/edit#gid=0'
-  },
-  {
-    id: 'course_english_toeic',
-    name: 'Luyện Thi TOEIC 450-650+',
-    price: 39000,
-    category: 'English',
-    desc: 'Mục tiêu 450-650+ TOEIC cho người mới bắt đầu.',
-    deepLink: 'https://docs.google.com/spreadsheets/d/1KsVMZIiSWOrB9_moWPQk-plfvXWmpVZQDtOIIJAFX3o/edit#gid=0'
-  },
-];
+interface Product extends Course {
+  name: string;
+  desc: string;
+  deepLink?: string;
+}
 
 const CATEGORIES = [
-  { id: '2k8_tn', name: '2k8 Tự Nhiên (Toán/Lý/Hóa/Sinh)' },
-  { id: '2k8_xh', name: '2k8 Xã Hội & ĐGNL' },
+  { id: '2k8_tn', name: '2k8 Tự Nhiên' },
+  { id: '2k8_xh', name: '2k8 Xã Hội' },
+  { id: 'special_exam', name: 'Luyện thi ĐGNL' },
   { id: 'English', name: 'Tiếng Anh & IELTS' },
 ];
 
+const mapCategory = (dbCat: string) => {
+  const c = dbCat.toUpperCase();
+  if (['ĐÁNH GIÁ', 'ĐGNL', 'ĐGTD', 'APT', 'HSA', 'TSA', 'TƯ DUY'].some(k => c.includes(k))) return 'special_exam';
+  if (['TOÁN', 'VẬT LÍ', 'HÓA HỌC', 'SINH HỌC', 'MÔN TOÁN', 'MÔN LÝ', 'MÔN HÓA', 'MÔN SINH'].some(k => c.includes(k))) return '2k8_tn';
+  if (['VĂN', 'SỬ', 'ĐỊA', 'GDCD', 'MÔN VĂN', 'MÔN SỬ', 'MÔN ĐỊA'].some(k => c.includes(k))) return '2k8_xh';
+  if (['ANH', 'TIẾNG ANH', 'IELTS', 'TOEIC', 'MÔN NGOẠI NGỮ'].some(k => c.includes(k))) return 'English';
+  return '2k8_tn';
+};
+
 export default function Home() {
+  const [products, setProducts] = useState<Product[]>([]);
   const [activeCategory, setActiveCategory] = useState('2k8_tn');
   const [cart, setCart] = useState<string[]>([]);
   const [purchasedPackages, setPurchasedPackages] = useState<string[]>([]);
   const [showCheckout, setShowCheckout] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Check if user is logged in
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        // 1. Fetch User (Local)
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) setUser(JSON.parse(storedUser));
+
+        // 2. Fetch Courses from API
+        const res = await api.get('/courses');
+
+        // 3. Map to "Product" format matching the old UI
+        const mappedProducts = res.data
+          .filter((c: any) => !c.parentId) // Only Main Courses
+          .map((c: any) => {
+            const category = mapCategory(c.category);
+            const price = category === 'special_exam' ? 129000 : 39000;
+            return {
+              id: c.id,
+              name: c.title,
+              // PRICING LOGIC: Standard 39k, Special 129k
+              price: price,
+              category: category,
+              desc: c.description || c.title,
+              deepLink: c.contentUrl,
+              thumbnail: c.thumbnail
+            };
+          });
+
+        setProducts(mappedProducts);
+
+        // 4. Fetch User Enrollments to mark "Purchased"
+        if (storedUser) {
+          const token = localStorage.getItem('token');
+          if (token) {
+            try {
+              const enrollRes = await api.get('/courses/my/enrollments');
+              const enrolledIds = enrollRes.data.map((e: any) => e.courseId);
+              setPurchasedPackages(enrolledIds);
+            } catch (e) { console.error("Enroll fetch error", e); }
+          }
+        }
+
+      } catch (err) {
+        console.error(err);
+        toast.error("Không thể tải danh sách khóa học");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
   }, []);
 
   // Load cart from localStorage on mount
@@ -136,16 +111,44 @@ export default function Home() {
     localStorage.setItem('cart', JSON.stringify(cart));
   }, [cart]);
 
-  // Pricing Logic
-  const calculateTotal = () => {
-    const count = cart.length;
-    if (count === 1) return 39000;
-    if (count === 2) return 59000;
-    if (count === 3) return 99000;
-    if (count === 4) return 139000;
-    if (count >= 5) return count * 30000;
-    return 0;
+  // Shared Pricing Logic
+  const getCartDetails = () => {
+    const cartProducts = products.filter(p => cart.includes(p.id));
+    const specialCartItems = cartProducts.filter(p => p.price >= 100000);
+    const standardCartItems = cartProducts.filter(p => p.price < 100000);
+
+    // 1. Standard Pricing (THPT)
+    let stdTotal = 0;
+    const countStd = standardCartItems.length;
+    if (countStd === 1) stdTotal = 39000;
+    else if (countStd === 2) stdTotal = 59000;
+    else if (countStd === 3) stdTotal = 99000;
+    else if (countStd === 4) stdTotal = 139000;
+    else if (countStd >= 5) stdTotal = countStd * 30000;
+
+    // CAP STANDARD AT 199k (Combo THPT)
+    const isStdCombo = stdTotal >= 199000;
+    if (isStdCombo) stdTotal = 199000;
+
+    // 2. Special Pricing (DGNL)
+    let specialTotal = 0;
+    const countSpecial = specialCartItems.length;
+    if (countSpecial > 0) {
+      specialTotal = countSpecial * 129000;
+    }
+    const isSpecialCombo = specialTotal >= 259000 || (countSpecial >= 3);
+    if (isSpecialCombo) specialTotal = 259000;
+
+    return {
+      total: stdTotal + specialTotal,
+      stdTotal,
+      specialTotal,
+      isStdCombo,
+      isSpecialCombo
+    };
   };
+
+  const calculateTotal = () => getCartDetails().total;
 
   const toggleCart = (id: string) => {
     if (cart.includes(id)) {
@@ -182,8 +185,25 @@ export default function Home() {
     if (isProcessing) return;
     setIsProcessing(true);
     try {
+      const details = getCartDetails();
+
+      // Determine Final Course IDs to Order
+      let finalCourseIds = new Set(cart);
+
+      // If Special Combo, add ALL Special Courses
+      if (details.isSpecialCombo) {
+        const allSpecial = products.filter(p => p.price >= 100000);
+        allSpecial.forEach(p => finalCourseIds.add(p.id));
+      }
+
+      // If Standard Combo, add ALL Standard Courses
+      if (details.isStdCombo) {
+        const allStd = products.filter(p => p.price < 100000);
+        allStd.forEach(p => finalCourseIds.add(p.id));
+      }
+
       // Create order in backend
-      const res = await api.post('/orders/create', { courseIds: cart });
+      const res = await api.post('/orders/create', { courseIds: Array.from(finalCourseIds) });
       const order = res.data.order;
 
       toast.success('Đang chuyển đến trang thanh toán...');
@@ -200,10 +220,21 @@ export default function Home() {
 
   const isPurchased = (id: string) => purchasedPackages.includes(id);
 
-  const filteredProducts = PRODUCTS.filter(p => p.category === activeCategory);
+  const filteredProducts = products.filter(p => p.category === activeCategory);
 
   return (
-    <div className="min-h-screen pt-16 lg:pl-64 pb-24 bg-gray-50">
+    <div className="min-h-screen pt-16 lg:pl-64 bg-[#050505] text-gray-100 selection:bg-blue-500/30 overflow-x-hidden relative">
+      <Snowfall
+        snowflakeCount={150}
+        style={{
+          position: 'fixed',
+          width: '100vw',
+          height: '100vh',
+          zIndex: 0, // Lower z-index to stay behind content but visible on bg
+          top: 0,
+          left: 0
+        }}
+      />
 
       {/* Hero Banner Section */}
       <section className="relative overflow-hidden bg-gradient-to-br from-indigo-900 via-blue-900 to-blue-800 text-white py-16 px-6 lg:rounded-bl-[4rem] shadow-2xl">
@@ -295,7 +326,7 @@ export default function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {purchasedPackages.map(id => {
-              const product = PRODUCTS.find(p => p.id === id);
+              const product = products.find(p => p.id === id);
               if (!product) return null;
               return (
                 <div key={id} className="bg-white p-6 rounded-xl border border-green-200 shadow-sm hover:shadow-md transition-all group">
@@ -437,12 +468,16 @@ export default function Home() {
             <h3 className="text-2xl font-black text-gray-900 mb-6 uppercase">Xác nhận thanh toán</h3>
             <div className="space-y-4 mb-8">
               {cart.map(id => {
-                const product = PRODUCTS.find(p => p.id === id);
+                const product = products.find(p => p.id === id);
+                if (!product) return null;
+                const isSpecial = product.category === 'special_exam';
+                // Calculate display price context
+                // This is just a display label, total logic is separate
                 return (
                   <div key={id} className="flex justify-between items-center border-b border-gray-100 pb-2">
                     <span className="font-medium text-gray-700 text-sm">{product?.name}</span>
                     <span className="text-gray-500 text-sm">
-                      {cart.length >= 5 ? '30.000đ' : 'Theo gói'}
+                      {isSpecial ? '129.000đ/Combo' : 'Theo gói 39k+'}
                     </span>
                   </div>
                 )
@@ -451,8 +486,9 @@ export default function Home() {
                 <span className="font-black text-xl">Tổng cộng</span>
                 <div className="text-right">
                   <div className="font-black text-2xl text-red-600">{calculateTotal().toLocaleString()}đ</div>
-                  {cart.length >= 3 && <div className="text-xs text-green-600 font-bold">Combo Siêu Tiết Kiệm!</div>}
-                  {cart.length === 2 && <div className="text-xs text-green-600 font-bold">Combo Tiết Kiệm!</div>}
+                  {products.filter(p => cart.includes(p.id) && p.category === 'special_exam').length >= 3 && (
+                    <div className="text-xs text-green-600 font-bold">Combo ĐGNL Tối Đa 259k!</div>
+                  )}
                 </div>
               </div>
             </div>

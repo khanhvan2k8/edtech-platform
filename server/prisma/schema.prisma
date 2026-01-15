@@ -43,6 +43,9 @@ model Course {
   contentUrl  String?
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
+  parentId    String?
+  parent      Course?      @relation("CourseHierarchy", fields: [parentId], references: [id])
+  children    Course[]     @relation("CourseHierarchy")
   enrollments Enrollment[]
   lessons     Lesson[]
 }

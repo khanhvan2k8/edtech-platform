@@ -7,10 +7,14 @@ const prisma = new PrismaClient();
 export const getCourses = async (req: Request, res: Response) => {
     try {
         const { category } = req.query;
-        const where = category ? { category: String(category) } : {};
+        const where: any = category ? { category: String(category) } : {};
+        // Only fetch main courses (level 2) which have no parent.
+        // The children (level 3) will be included.
+        where.parentId = null;
 
         const courses = await prisma.course.findMany({
             where,
+            include: { children: { orderBy: { createdAt: 'asc' } } },
             orderBy: { createdAt: 'desc' },
         });
         res.json(courses);

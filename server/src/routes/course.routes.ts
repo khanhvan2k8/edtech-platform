@@ -4,12 +4,12 @@ import { authenticateToken, isAdmin } from '../middlewares/auth.middleware';
 
 const router = Router();
 
+// Protected routes
+router.get('/my/enrollments', authenticateToken, getMyEnrollments);
+
 // Public routes
 router.get('/', getCourses);
 router.get('/:id', getCourseById);
-
-// Protected routes
-router.get('/my/enrollments', authenticateToken, getMyEnrollments);
 router.post('/', authenticateToken, isAdmin, createCourse);
 router.put('/:id', authenticateToken, isAdmin, updateCourse);
 
