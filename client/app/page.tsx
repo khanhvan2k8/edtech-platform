@@ -359,9 +359,9 @@ export default function Home() {
 
         {/* 2. FREE MATERIALS (Always Visible) */}
         <section>
-          <div className="flex items-center gap-4 mb-6">
-            <div className="h-8 w-2 bg-yellow-500 rounded-full"></div>
-            <h2 className="text-2xl font-black text-gray-800 uppercase">Tài Liệu Free (Đề Thi)</h2>
+          <div className="flex items-center gap-4 mb-8">
+            <div className="h-8 w-1 bg-yellow-500 rounded-full"></div>
+            <h2 className="text-3xl font-black text-white uppercase tracking-wide">Tài Liệu Miễn Phí</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <ResourceCard
@@ -374,34 +374,37 @@ export default function Home() {
               title="Sách Ôn ĐGNL Có Lời Giải"
               desc="Bộ sách ôn thi Đánh Giá Năng Lực chi tiết."
               link="https://www.nganhangdethi.org/2026/01/sach-on-gnl-co-loi-giai.html"
-              isExternal badge="Free" badgeColor="bg-yellow-500"
+              isExternal badge="Hot" badgeColor="bg-red-500"
             />
             <ResourceCard
               title="Bộ 12 Đề Thi Thử ĐGNL"
               desc="Đề thi thử ĐGNL TP.HCM APT 2025 form mới."
               link="https://www.nganhangdethi.org/2025/12/bo-12-e-thi-thu-gnl-tphcm-apt-2025-form.html"
-              isExternal badge="Free" badgeColor="bg-yellow-500"
+              isExternal badge="New" badgeColor="bg-blue-500"
             />
           </div>
         </section>
 
         {/* 3. SHOP SECTION (Tabs & Products) */}
-        <section className="bg-white p-8 rounded-3xl border border-gray-200 shadow-sm">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+        <section className="bg-white/5 p-8 rounded-[32px] border border-white/10 backdrop-blur-xl relative overflow-hidden">
+          {/* Background noise texture */}
+          <div className="absolute top-0 right-0 w-full h-full bg-[url('/grid.svg')] opacity-5 pointer-events-none"></div>
+
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10 relative z-10">
             <div>
-              <h2 className="text-3xl font-black text-gray-900 mb-2">Cửa Hàng Khóa Học</h2>
-              <p className="text-gray-500">Chọn khóa học bạn muốn mở khóa.</p>
+              <h2 className="text-4xl font-black text-white mb-2">Cửa Hàng Khóa Học</h2>
+              <p className="text-gray-400">Chọn khóa học bạn muốn mở khóa.</p>
             </div>
 
             {/* Category Tabs */}
-            <div className="flex gap-2 p-1 bg-gray-100 rounded-lg overflow-x-auto">
+            <div className="flex gap-2 p-1.5 bg-black/40 border border-white/10 rounded-xl overflow-x-auto scrollbar-hide">
               {CATEGORIES.map(cat => (
                 <button
                   key={cat.id}
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`px-4 py-2 rounded-md text-sm font-bold whitespace-nowrap transition-all ${activeCategory === cat.id
-                    ? 'bg-white text-blue-600 shadow-sm'
-                    : 'text-gray-500 hover:text-gray-700'
+                  className={`px-5 py-2.5 rounded-lg text-sm font-bold whitespace-nowrap transition-all ${activeCategory === cat.id
+                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/40'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
                     }`}
                 >
                   {cat.name}
@@ -410,47 +413,47 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
             {filteredProducts.map(product => (
               <div
                 key={product.id}
                 onClick={() => !isPurchased(product.id) && toggleCart(product.id)}
                 className={`
-                  relative cursor-pointer p-6 rounded-xl border-2 transition-all 
+                  relative cursor-pointer p-6 rounded-3xl border transition-all duration-300 group
                   ${isPurchased(product.id)
-                    ? 'bg-gray-50 border-gray-100 opacity-60 cursor-default'
+                    ? 'bg-gray-900/50 border-white/5 opacity-50 cursor-default'
                     : cart.includes(product.id)
-                      ? 'bg-blue-50 border-blue-600 shadow-md transform scale-[1.01]'
-                      : 'bg-white border-gray-100 hover:border-blue-200 hover:shadow-lg'}
+                      ? 'bg-blue-900/20 border-blue-500 shadow-[0_0_20px_rgba(59,130,246,0.3)] transform scale-[1.02]'
+                      : 'bg-[#0f1014] border-white/5 hover:border-white/20 hover:bg-white/5 hover:-translate-y-1 hover:shadow-xl'}
                 `}
               >
-                {isPurchased(product.id) && (
-                  <div className="absolute top-4 right-4 text-green-600 font-bold flex items-center gap-1 text-xs bg-green-100 px-2 py-1 rounded-full z-10">
-                    <CheckCircle size={12} /> Đã mua
+                {/* Badges */}
+                <div className="flex justify-between items-start mb-6">
+                  <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-2xl shadow-inner border border-white/5 group-hover:scale-110 transition-transform">
+                    {product.category === 'special_exam' ? '🔥' : '📚'}
                   </div>
-                )}
-                {!isPurchased(product.id) && cart.includes(product.id) && (
-                  <div className="absolute top-4 right-4 text-white font-bold flex items-center gap-1 text-xs bg-blue-600 px-2 py-1 rounded-full z-10">
-                    <CheckCircle size={12} /> Đã chọn
-                  </div>
-                )}
-
-                <div className="mb-4">
-                  <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center text-2xl">
-                    {product.category === '2k8' ? '📚' : '🎓'}
-                  </div>
+                  {cart.includes(product.id) && !isPurchased(product.id) && (
+                    <div className="bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full flex items-center gap-1 shadow-lg shadow-blue-600/40 animate-in zoom-in">
+                      <CheckCircle size={12} /> ĐÃ CHỌN
+                    </div>
+                  )}
+                  {isPurchased(product.id) && (
+                    <div className="bg-green-600/20 text-green-400 text-[10px] font-bold px-3 py-1 rounded-full flex items-center gap-1 border border-green-500/20">
+                      <CheckCircle size={12} /> ĐÃ SỞ HỮU
+                    </div>
+                  )}
                 </div>
 
-                <h3 className="text-lg font-bold text-gray-900 mb-2 leading-tight">{product.name}</h3>
-                <p className="text-gray-500 text-sm mb-4 line-clamp-2">{product.desc}</p>
+                <h3 className="text-xl font-bold text-white mb-3 leading-snug break-words group-hover:text-blue-400 transition-colors">{product.name}</h3>
+                <p className="text-gray-500 text-sm mb-6 line-clamp-2">{product.desc}</p>
 
-                <div className="flex items-center justify-between mt-auto pt-4 border-t border-dashed border-gray-200">
-                  <div className="font-mono text-lg font-bold text-blue-600">
+                <div className="flex items-center justify-between mt-auto pt-4 border-t border-white/10">
+                  <div className="font-mono text-2xl font-black text-white tracking-tight">
                     {isPurchased(product.id) ? 'Đã sở hữu' : product.price.toLocaleString() + 'đ'}
                   </div>
                   {!isPurchased(product.id) && (
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${cart.includes(product.id) ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-400'}`}>
-                      +
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${cart.includes(product.id) ? 'bg-blue-600 text-white rotate-180' : 'bg-white/10 text-gray-400 group-hover:bg-white/20 group-hover:text-white'}`}>
+                      {cart.includes(product.id) ? <CheckCircle size={20} /> : <div className="text-xl font-light">+</div>}
                     </div>
                   )}
                 </div>
@@ -463,10 +466,16 @@ export default function Home() {
 
       {/* Checkout Modal / Overlay */}
       {showCheckout && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl animate-fade-in-up">
-            <h3 className="text-2xl font-black text-gray-900 mb-6 uppercase">Xác nhận thanh toán</h3>
-            <div className="space-y-4 mb-8">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in">
+          <div className="bg-[#111] border border-white/10 rounded-[32px] p-8 max-w-md w-full shadow-2xl animate-fade-in-up relative overflow-hidden">
+            {/* Modal Glow */}
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"></div>
+
+            <h3 className="text-2xl font-black text-white mb-6 uppercase flex items-center gap-3">
+              <Wallet className="text-blue-500" /> Thanh toán
+            </h3>
+
+            <div className="space-y-4 mb-8 bg-white/5 p-4 rounded-2xl border border-white/5">
               {cart.map(id => {
                 const product = products.find(p => p.id === id);
                 if (!product) return null;
@@ -474,20 +483,24 @@ export default function Home() {
                 // Calculate display price context
                 // This is just a display label, total logic is separate
                 return (
-                  <div key={id} className="flex justify-between items-center border-b border-gray-100 pb-2">
-                    <span className="font-medium text-gray-700 text-sm">{product?.name}</span>
-                    <span className="text-gray-500 text-sm">
-                      {isSpecial ? '129.000đ/Combo' : 'Theo gói 39k+'}
+                  <div key={id} className="flex justify-between items-center border-b border-white/10 pb-2 last:border-0 last:pb-0">
+                    <span className="font-medium text-gray-300 text-sm line-clamp-1 flex-1 pr-4">{product?.name}</span>
+                    <span className="text-gray-500 text-xs whitespace-nowrap font-mono">
+                      {isSpecial ? '129.000đ' : '39.000đ'}
                     </span>
                   </div>
                 )
               })}
-              <div className="flex justify-between items-center pt-4 border-t-2 border-gray-900">
-                <span className="font-black text-xl">Tổng cộng</span>
+              <div className="flex justify-between items-center pt-4 border-t border-white/10">
+                <span className="font-bold text-white">Tổng cộng</span>
                 <div className="text-right">
-                  <div className="font-black text-2xl text-red-600">{calculateTotal().toLocaleString()}đ</div>
+                  <div className="font-black text-2xl text-blue-400">{calculateTotal().toLocaleString()}đ</div>
+                  {/* Show Discount Badges */}
                   {products.filter(p => cart.includes(p.id) && p.category === 'special_exam').length >= 3 && (
-                    <div className="text-xs text-green-600 font-bold">Combo ĐGNL Tối Đa 259k!</div>
+                    <div className="text-[10px] text-green-400 font-bold uppercase tracking-wider mt-1 animate-pulse">Combo ĐGNL 259k Active!</div>
+                  )}
+                  {calculateTotal() === 199000 && products.filter(p => cart.includes(p.id) && p.category !== 'special_exam').length >= 5 && (
+                    <div className="text-[10px] text-orange-400 font-bold uppercase tracking-wider mt-1 animate-pulse">Combo THPT 199k Active!</div>
                   )}
                 </div>
               </div>
@@ -496,14 +509,14 @@ export default function Home() {
               <button
                 onClick={() => setShowCheckout(false)}
                 disabled={isProcessing}
-                className="py-3 font-bold text-gray-500 hover:bg-gray-100 rounded-xl disabled:opacity-50"
+                className="py-3 font-bold text-gray-400 hover:bg-white/5 hover:text-white rounded-xl disabled:opacity-50 transition-colors"
               >
                 Hủy bỏ
               </button>
               <button
                 onClick={handleConfirmPayment}
                 disabled={isProcessing}
-                className="py-3 font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="py-3 font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-lg shadow-blue-900/40 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
               >
                 {isProcessing ? (
                   <>
@@ -524,19 +537,22 @@ export default function Home() {
         <div className="fixed bottom-6 right-6 z-50 animate-bounce">
           <button
             onClick={handleCheckout}
-            className="bg-red-600 text-white px-6 py-4 rounded-full font-bold shadow-2xl flex items-center gap-3 hover:bg-red-700 transition-colors"
+            className="bg-red-600 hover:bg-red-500 text-white pl-6 pr-8 py-4 rounded-full font-bold shadow-[0_0_30px_rgba(220,38,38,0.5)] flex items-center gap-4 hover:scale-105 transition-all group"
           >
-            <ShoppingCart size={24} />
-            Thanh toán ({calculateTotal().toLocaleString()}đ)
+            <div className="bg-white/20 p-2 rounded-full group-hover:rotate-12 transition-transform"><ShoppingCart size={20} /></div>
+            <div className="text-left">
+              <div className="text-[10px] font-black uppercase tracking-wider opacity-80">Thanh toán</div>
+              <div className="text-xl leading-none">{calculateTotal().toLocaleString()}đ</div>
+            </div>
           </button>
         </div>
       )}
 
       {/* Minimal Footer */}
-      <footer className="bg-white text-gray-600 py-12 mt-20 border-t border-gray-200">
+      <footer className="bg-black text-gray-600 py-12 mt-20 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-6 text-center">
-          <h3 className="text-xl font-black mb-4 uppercase text-gray-800">EduZone</h3>
-          <p className="text-sm mb-8 text-gray-400">© 2026 EduZone. All rights reserved.</p>
+          <h3 className="text-xl font-black mb-4 uppercase text-white tracking-widest">EduZone</h3>
+          <p className="text-sm mb-8 text-gray-500">© 2026 EduZone. All rights reserved.</p>
         </div>
       </footer>
     </div>
@@ -548,26 +564,26 @@ export default function Home() {
 function ResourceCard({ title, desc, link, badge, badgeColor = 'bg-blue-600', isExternal }: any) {
   return (
     <a href={link} target={isExternal ? "_blank" : "_self"} rel={isExternal ? "noopener noreferrer" : ""} className="group block h-full">
-      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all h-full flex flex-col relative overflow-hidden">
+      <div className="bg-[#0f1014] p-6 rounded-3xl border border-white/5 hover:border-white/20 hover:bg-white/5 transition-all h-full flex flex-col relative overflow-hidden group-hover:-translate-y-1 hover:shadow-xl">
         <div className="flex justify-between items-start mb-4">
-          <div className="p-3 bg-gray-50 text-gray-600 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
+          <div className="p-3 bg-white/5 text-gray-400 rounded-2xl group-hover:bg-blue-600 group-hover:text-white transition-colors">
             {isExternal ? <FileText size={20} /> : <Star size={20} />}
           </div>
           {badge && (
-            <span className={`${badgeColor} text-white text-[10px] font-black uppercase px-2 py-1 rounded shadow-sm`}>
+            <span className={`${badgeColor} text-white text-[10px] font-black uppercase px-2 py-1 rounded shadow-lg`}>
               {badge}
             </span>
           )}
         </div>
 
-        <h3 className="font-bold text-lg text-gray-900 mb-2 group-hover:text-blue-600 transition-colors line-clamp-2">
+        <h3 className="font-bold text-lg text-white mb-2 group-hover:text-blue-400 transition-colors line-clamp-2">
           {title}
         </h3>
         <p className="text-gray-500 text-sm mb-4 flex-grow line-clamp-3">
           {desc}
         </p>
 
-        <div className="flex items-center text-blue-600 font-bold text-xs uppercase tracking-wider mt-auto">
+        <div className="flex items-center text-blue-500 font-bold text-xs uppercase tracking-wider mt-auto">
           Xem Tài Liệu <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
         </div>
       </div>
