@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import api from '../../../lib/api';
-import { Clock, CheckCircle, XCircle, AlertCircle, Copy, CheckCheck } from 'lucide-react';
+import { Clock, CheckCircle, XCircle, AlertCircle, Copy, CheckCheck, RefreshCw } from 'lucide-react';
 
 interface Order {
     id: string;
@@ -26,6 +26,9 @@ export default function PaymentPage() {
     const [copied, setCopied] = useState(false);
     const [timeLeft, setTimeLeft] = useState<string>('');
 
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
+    const [isUpdating, setIsUpdating] = useState(false);
+
     // Fetch order details
     useEffect(() => {
         const fetchOrder = async () => {
@@ -35,8 +38,9 @@ export default function PaymentPage() {
                 if (orderData) {
                     setOrder({
                         ...orderData,
-                        transferContent: orderData.paymentCode // Ensure content is set
+                        transferContent: orderData.paymentCode
                     });
+                    setSelectedIds(orderData.courseIds);
                 }
             } catch (error) {
                 console.error('Failed to fetch order:', error);
@@ -115,6 +119,62 @@ export default function PaymentPage() {
 
     if (!order) return null;
 
+    const handleToggleCourse = (id: string) => {
+        if (selectedIds.includes(id)) {
+            // Prevent deselecting the last item
+            if (selectedIds.length === 1) {
+                alert("Bạn phải chọn ít nhất một khóa học!");
+                return;
+            }
+            setSelectedIds(selectedIds.filter(i => i !== id));
+        } else {
+            setSelectedIds([...selectedIds, id]);
+        }
+    };
+
+    const calculateNewTotal = () => {
+        const count = selectedIds.length;
+        let total = 0;
+        if (count === 1) total = 39000;
+        else if (count === 2) total = 59000;
+        else if (count === 3) total = 99000;
+        else if (count === 4) total = 139000;
+        else if (count >= 5) total = count * 30000;
+        else total = count * 39000;
+        return total;
+    };
+
+    const handleUpdateOrder = async () => {
+        if (isUpdating) return;
+        setIsUpdating(true);
+        try {
+            const res = await api.put(`/orders/${orderId}`, {
+                courseIds: selectedIds
+            });
+
+            if (res.data.success) {
+                const updatedOrder = res.data.order;
+                setOrder({
+                    ...updatedOrder,
+                    transferContent: updatedOrder.paymentCode
+                });
+                alert("Cập nhật đơn hàng thành công! Vui lòng quét lại mã QR mới.");
+            }
+        } catch (error) {
+            console.error("Update failed", error);
+            alert("Cập nhật thất bại, vui lòng thử lại.");
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
+    const hasChanges = order && (
+        selectedIds.length !== order.courseIds.length ||
+        !selectedIds.every(id => order.courseIds.includes(id))
+    );
+
+
+
     return (
         <div className="min-h-screen bg-[#050505] text-gray-100 py-24 px-4 overflow-x-hidden relative">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full z-0 pointer-events-none">
@@ -131,7 +191,7 @@ export default function PaymentPage() {
                 </div>
 
                 {/* Status Banner */}
-                {order.status === 'PAID' && (
+                {order && order.status === 'PAID' && (
                     <div className="bg-green-500/10 border border-green-500 rounded-3xl p-6 mb-8 flex items-center gap-4 animate-in fade-in slide-in-from-top-4">
                         <CheckCircle className="text-green-500" size={32} />
                         <div>
@@ -141,7 +201,7 @@ export default function PaymentPage() {
                     </div>
                 )}
 
-                {order.status === 'EXPIRED' && (
+                {order && order.status === 'EXPIRED' && (
                     <div className="bg-red-500/10 border border-red-500 rounded-3xl p-6 mb-8 flex items-center gap-4 animate-in fade-in slide-in-from-top-4">
                         <XCircle className="text-red-500" size={32} />
                         <div>
@@ -151,115 +211,154 @@ export default function PaymentPage() {
                     </div>
                 )}
 
-                <div className="grid md:grid-cols-2 gap-8">
+                {order && (
+                    <div className="grid md:grid-cols-2 gap-8">
 
-                    {/* Left: QR Code */}
-                    <div className="bg-white/5 backdrop-blur-xl rounded-[32px] border border-white/10 p-8 shadow-2xl">
-                        <h2 className="text-2xl font-bold text-white mb-6 text-center uppercase tracking-wide">Quét Mã QR</h2>
+                        {/* Left: QR Code */}
+                        <div className="bg-white/5 backdrop-blur-xl rounded-[32px] border border-white/10 p-8 shadow-2xl">
+                            <h2 className="text-2xl font-bold text-white mb-6 text-center uppercase tracking-wide">Quét Mã QR</h2>
 
-                        <div className="bg-white p-4 rounded-2xl border-2 border-blue-500 mb-6 relative shadow-[0_0_30px_rgba(37,99,235,0.2)]">
-                            <Image
-                                src={`https://img.vietqr.io/image/MB-99910022008-compact.png?amount=${order.totalAmount}&addInfo=${encodeURIComponent(order.transferContent)}&accountName=VAN%20TIEN%20KHANH`}
-                                alt="QR MB Bank"
-                                width={400}
-                                height={400}
-                                className="mx-auto rounded-xl"
-                                unoptimized
-                            />
-                            <div className="absolute top-2 right-2 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full animate-pulse shadow-lg">
-                                Quét là xong!
+                            <div className="bg-white p-4 rounded-2xl border-2 border-blue-500 mb-6 relative shadow-[0_0_30px_rgba(37,99,235,0.2)]">
+                                <Image
+                                    src={`https://img.vietqr.io/image/MB-99910022008-compact.png?amount=${order.totalAmount}&addInfo=${encodeURIComponent(order.transferContent)}&accountName=VAN%20TIEN%20KHANH`}
+                                    alt="QR MB Bank"
+                                    width={400}
+                                    height={400}
+                                    className="mx-auto rounded-xl"
+                                    unoptimized
+                                />
+                                <div className="absolute top-2 right-2 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full animate-pulse shadow-lg">
+                                    Quét là xong!
+                                </div>
+                            </div>
+
+                            <div className="text-center space-y-2">
+                                <p className="text-sm font-medium text-gray-400">Ngân hàng MB Bank</p>
+                                <p className="text-xl font-black text-blue-400 uppercase tracking-wide">VAN TIEN KHANH</p>
+                                <div className="flex items-center justify-center gap-3">
+                                    <p className="text-lg font-bold text-white tracking-widest bg-white/10 px-3 py-1 rounded-lg">99910022008</p>
+                                    <button onClick={() => copyToClipboard('99910022008')} className="text-blue-400 hover:text-white transition-colors bg-blue-500/10 p-2 rounded-lg hover:bg-blue-500">
+                                        <Copy size={16} />
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                        <div className="text-center space-y-2">
-                            <p className="text-sm font-medium text-gray-400">Ngân hàng MB Bank</p>
-                            <p className="text-xl font-black text-blue-400 uppercase tracking-wide">VAN TIEN KHANH</p>
-                            <div className="flex items-center justify-center gap-3">
-                                <p className="text-lg font-bold text-white tracking-widest bg-white/10 px-3 py-1 rounded-lg">99910022008</p>
-                                <button onClick={() => copyToClipboard('99910022008')} className="text-blue-400 hover:text-white transition-colors bg-blue-500/10 p-2 rounded-lg hover:bg-blue-500">
-                                    <Copy size={16} />
-                                </button>
+                        {/* Right: Payment Instructions */}
+                        <div className="space-y-6">
+
+                            {/* Amount - MEGA SIZE */}
+                            <div className="bg-white/5 backdrop-blur-xl rounded-[32px] border border-white/10 p-8 text-center shadow-lg relative overflow-hidden group">
+                                <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/10 rounded-full blur-[50px] group-hover:bg-red-500/20 transition-all"></div>
+                                <h3 className="text-sm font-bold text-gray-400 mb-2 uppercase tracking-widest">Số tiền cần chuyển</h3>
+                                <div className="text-5xl md:text-6xl font-black text-red-500 tracking-tighter drop-shadow-lg flex flex-col items-center">
+                                    {order.totalAmount.toLocaleString()}đ
+                                    {hasChanges && (
+                                        <span className="text-sm text-gray-400 line-through mt-2">{calculateNewTotal().toLocaleString()}đ (Mới)</span>
+                                    )}
+                                </div>
+                                <p className="text-red-400 text-xs font-bold mt-2 uppercase tracking-wide">(Vui lòng chuyển chính xác)</p>
                             </div>
+
+                            {/* Transfer Content */}
+                            <div className="bg-white/5 backdrop-blur-xl rounded-[32px] border border-white/10 p-6">
+                                <h3 className="text-sm font-bold text-gray-400 mb-3 uppercase tracking-widest">Nội dung chuyển khoản</h3>
+                                <div className="flex items-center gap-3 bg-blue-600/20 border border-blue-500/50 rounded-2xl p-4">
+                                    <code className="flex-1 text-xl font-mono font-bold text-blue-400 tracking-wide text-center">{order.transferContent}</code>
+                                    <button
+                                        onClick={() => copyToClipboard(order.transferContent)}
+                                        className="p-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition-all shadow-lg"
+                                    >
+                                        {copied ? <CheckCheck size={20} /> : <Copy size={20} />}
+                                    </button>
+                                </div>
+                                <p className="text-xs text-center text-gray-500 mt-3">👆 Click nút bên cạnh để copy chính xác</p>
+                            </div>
+
+                            {/* Warning */}
+                            <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-[32px] p-6">
+                                <div className="flex items-start gap-3">
+                                    <AlertCircle className="text-yellow-500 flex-shrink-0 mt-1" size={24} />
+                                    <div>
+                                        <h4 className="font-bold text-yellow-400 mb-2 uppercase tracking-wide">LƯU Ý QUAN TRỌNG</h4>
+                                        <ul className="text-sm text-gray-300 space-y-2 list-disc list-inside">
+                                            <li>Phải chuyển <strong className="text-white">ĐÚNG SỐ TIỀN</strong></li>
+                                            <li>Phải ghi <strong className="text-white">ĐÚNG NỘI DUNG</strong></li>
+                                            <li>Nếu sai thông tin → <strong className="text-red-400">KHÔNG ĐƯỢC HỖ TRỢ</strong></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Timer */}
+                            {order.status === 'PENDING' && (
+                                <div className="bg-white/5 border border-white/10 rounded-2xl p-6 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <Clock className="text-orange-500 animate-pulse" size={24} />
+                                        <span className="font-bold text-gray-400">Thời gian giữ đơn:</span>
+                                    </div>
+                                    <div className="text-2xl font-black text-orange-500 font-mono">{timeLeft}</div>
+                                </div>
+                            )}
+
                         </div>
                     </div>
+                )}
 
-                    {/* Right: Payment Instructions */}
-                    <div className="space-y-6">
-
-                        {/* Amount - MEGA SIZE */}
-                        <div className="bg-white/5 backdrop-blur-xl rounded-[32px] border border-white/10 p-8 text-center shadow-lg relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/10 rounded-full blur-[50px] group-hover:bg-red-500/20 transition-all"></div>
-                            <h3 className="text-sm font-bold text-gray-400 mb-2 uppercase tracking-widest">Số tiền cần chuyển</h3>
-                            <div className="text-5xl md:text-6xl font-black text-red-500 tracking-tighter drop-shadow-lg">
-                                {order.totalAmount.toLocaleString()}đ
-                            </div>
-                            <p className="text-red-400 text-xs font-bold mt-2 uppercase tracking-wide">(Vui lòng chuyển chính xác)</p>
-                        </div>
-
-                        {/* Transfer Content */}
-                        <div className="bg-white/5 backdrop-blur-xl rounded-[32px] border border-white/10 p-6">
-                            <h3 className="text-sm font-bold text-gray-400 mb-3 uppercase tracking-widest">Nội dung chuyển khoản</h3>
-                            <div className="flex items-center gap-3 bg-blue-600/20 border border-blue-500/50 rounded-2xl p-4">
-                                <code className="flex-1 text-xl font-mono font-bold text-blue-400 tracking-wide text-center">{order.transferContent}</code>
+                {/* Course List & Selection */}
+                {order && (
+                    <div className="mt-8 bg-white/5 border border-white/10 rounded-[32px] p-8 backdrop-blur-xl">
+                        <div className="flex items-center justify-between mb-6 border-b border-white/10 pb-4">
+                            <h3 className="text-lg font-bold text-white uppercase tracking-wide">Khóa học trong đơn hàng</h3>
+                            {hasChanges && (
                                 <button
-                                    onClick={() => copyToClipboard(order.transferContent)}
-                                    className="p-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition-all shadow-lg"
+                                    onClick={handleUpdateOrder}
+                                    className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-lg flex items-center gap-2 transition-all hover:scale-105"
                                 >
-                                    {copied ? <CheckCheck size={20} /> : <Copy size={20} />}
+                                    <RefreshCw size={16} className={isUpdating ? "animate-spin" : ""} /> Cập nhật đơn hàng
                                 </button>
-                            </div>
-                            <p className="text-xs text-center text-gray-500 mt-3">👆 Click nút bên cạnh để copy chính xác</p>
+                            )}
                         </div>
 
-                        {/* Warning */}
-                        <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-[32px] p-6">
-                            <div className="flex items-start gap-3">
-                                <AlertCircle className="text-yellow-500 flex-shrink-0 mt-1" size={24} />
-                                <div>
-                                    <h4 className="font-bold text-yellow-400 mb-2 uppercase tracking-wide">LƯU Ý QUAN TRỌNG</h4>
-                                    <ul className="text-sm text-gray-300 space-y-2 list-disc list-inside">
-                                        <li>Phải chuyển <strong className="text-white">ĐÚNG SỐ TIỀN</strong></li>
-                                        <li>Phải ghi <strong className="text-white">ĐÚNG NỘI DUNG</strong></li>
-                                        <li>Nếu sai thông tin → <strong className="text-red-400">KHÔNG ĐƯỢC HỖ TRỢ</strong></li>
-                                    </ul>
+                        <div className="flex flex-col gap-3">
+                            {order.courseIds.map((courseId, idx) => (
+                                <div
+                                    key={idx}
+                                    onClick={() => order.status === 'PENDING' && handleToggleCourse(courseId)}
+                                    className={`
+                                    flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer group
+                                    ${selectedIds.includes(courseId)
+                                            ? 'bg-blue-900/20 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.2)]'
+                                            : 'bg-white/5 border-white/5 hover:bg-white/10'}
+                                    ${order.status !== 'PENDING' ? 'opacity-50 pointer-events-none' : ''}
+                                `}
+                                >
+                                    <div className="flex items-center gap-4">
+                                        <div className={`
+                                        w-6 h-6 rounded-lg flex items-center justify-center border transition-colors
+                                        ${selectedIds.includes(courseId) ? 'bg-blue-600 border-blue-600' : 'border-gray-500 group-hover:border-white'}
+                                    `}>
+                                            {selectedIds.includes(courseId) && <CheckCheck size={14} className="text-white" />}
+                                        </div>
+                                        <span className="font-bold text-gray-200">{courseId}</span>
+                                    </div>
+
+                                    {selectedIds.includes(courseId) && (
+                                        <span className="text-xs font-bold bg-blue-600/20 text-blue-400 px-3 py-1 rounded-full">
+                                            Đã chọn
+                                        </span>
+                                    )}
                                 </div>
-                            </div>
+                            ))}
                         </div>
 
-                        {/* Timer */}
                         {order.status === 'PENDING' && (
-                            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <Clock className="text-orange-500 animate-pulse" size={24} />
-                                    <span className="font-bold text-gray-400">Thời gian giữ đơn:</span>
-                                </div>
-                                <div className="text-2xl font-black text-orange-500 font-mono">{timeLeft}</div>
-                            </div>
-                        )}
-
-                        {/* Auto-checking message */}
-                        {order.status === 'PENDING' && (
-                            <div className="text-center animate-pulse">
-                                <p className="text-sm text-blue-400 font-bold">
-                                    ✨ Hệ thống đang tự động kiểm tra giao dịch...
-                                </p>
-                            </div>
+                            <p className="text-center text-gray-500 text-sm mt-6">
+                                * Bạn có thể bỏ chọn các khóa học không muốn mua để giảm số tiền thanh toán. Nhớ ấn "Cập nhật đơn hàng" để lấy mã QR mới.
+                            </p>
                         )}
                     </div>
-                </div>
-
-                {/* Course List */}
-                <div className="mt-8 bg-white/5 border border-white/10 rounded-[32px] p-8 backdrop-blur-xl">
-                    <h3 className="text-lg font-bold text-white mb-4 uppercase tracking-wide border-b border-white/10 pb-4">Khóa học trong đơn hàng</h3>
-                    <div className="flex flex-wrap gap-3">
-                        {order.courseIds.map((courseId, idx) => (
-                            <span key={idx} className="bg-white/10 border border-white/10 text-gray-300 px-4 py-2 rounded-xl font-medium text-sm flex items-center gap-2">
-                                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                                {courseId}
-                            </span>
-                        ))}
-                    </div>
-                </div>
+                )}
             </div>
         </div>
     );

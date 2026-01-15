@@ -41,7 +41,7 @@ export default function Checkout() {
 
         const fetchOrder = async () => {
             try {
-                const res = await api.get(`/order/${orderId}`);
+                const res = await api.get(`/orders/${orderId}`);
                 const order = res.data.order;
                 if (!order) return;
 

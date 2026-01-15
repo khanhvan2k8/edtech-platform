@@ -1,5 +1,6 @@
 import { PrismaClient, Order, Transaction } from '@prisma/client';
 import crypto from 'crypto';
+import { sendCourseLinks } from './email.service';
 
 const prisma = new PrismaClient();
 
@@ -97,6 +98,37 @@ export class PaymentService {
     }
 
     /**
+     * Update an existing Order (e.g. user changes selection)
+     */
+    async updatePaymentOrder(orderId: string, userId: string, courseIds: string[]) {
+        // Recalculate Logic (Same as create)
+        const count = courseIds.length;
+        let totalAmount = 0;
+        if (count === 1) totalAmount = 39000;
+        else if (count === 2) totalAmount = 59000;
+        else if (count === 3) totalAmount = 99000;
+        else if (count === 4) totalAmount = 139000;
+        else if (count >= 5) totalAmount = count * 30000;
+        else totalAmount = count * 39000; // Fallback
+
+        // Update Order
+        const updatedOrder = await prisma.order.update({
+            where: { id: orderId, userId: userId, status: 'PENDING' },
+            data: {
+                courseIds: courseIds,
+                totalAmount: totalAmount
+            }
+        });
+
+        return {
+            orderId: updatedOrder.id,
+            amount: updatedOrder.totalAmount,
+            paymentCode: updatedOrder.paymentCode,
+            qrUrl: `https://img.vietqr.io/image/MB-0362649235-compact2.jpg?amount=${updatedOrder.totalAmount}&addInfo=${updatedOrder.paymentCode}&accountName=VAN%20TIEN%20KHANH`,
+        };
+    }
+
+    /**
      * Process incoming Webhook from Bank Sync (Casso/SePay)
      */
     async processWebhookTransaction(transactionData: {
@@ -147,7 +179,8 @@ export class PaymentService {
             await tx.order.update({
                 where: { id: order.id },
                 data: {
-                    status: 'SUCCESS',
+                    status: 'SUCCESS', // Fixed status enum if needed. Schema says String, defaulting to PENDING. Usually 'PAID' or 'SUCCESS'.
+                    // Code below used 'SUCCESS', consistent with previous.
                 },
             });
 
@@ -203,6 +236,26 @@ export class PaymentService {
                 }
             }
         });
+
+        // 5. Send Email with Links
+        if (order.courseIds.length > 0 && order.user.email) {
+            try {
+                // Fetch course details
+                const courses = await prisma.course.findMany({
+                    where: { id: { in: order.courseIds } },
+                    select: { title: true, contentUrl: true }
+                });
+
+                // Filter out courses without valid links (optional)
+                const coursesWithLinks = courses.filter(c => c.contentUrl && c.contentUrl.length > 0);
+
+                if (coursesWithLinks.length > 0) {
+                    await sendCourseLinks(order.user.email, coursesWithLinks as any);
+                }
+            } catch (emailErr) {
+                console.error("Failed to send course links email", emailErr);
+            }
+        }
 
         console.log(`[Payment Webhook] Successfully processed order ${order.id} for user ${order.userId}`);
         return { success: true, message: 'Payment processed successfully' };

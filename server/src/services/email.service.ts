@@ -40,3 +40,40 @@ export const sendOTP = async (email: string, otp: string) => {
         return false;
     }
 };
+
+export const sendCourseLinks = async (email: string, courses: { title: string; contentUrl: string }[]) => {
+    const coursesListHtml = courses.map(course => `
+        <div style="margin-bottom: 15px; padding: 10px; background-color: #f0f7ff; border-left: 4px solid #007bff; border-radius: 4px;">
+            <p style="margin: 0 0 5px 0; font-weight: bold; color: #333;">${course.title}</p>
+            <a href="${course.contentUrl}" style="display: inline-block; padding: 8px 16px; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px; font-size: 14px;">Truy cập tài liệu</a>
+        </div>
+    `).join('');
+
+    const mailOptions = {
+        from: `"EdTech Platform" <${process.env.EMAIL_USER}>`,
+        to: email,
+        subject: 'Kích hoạt khóa học thành công - EdTech Platform',
+        html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
+                <h2 style="color: #4CAF50; text-align: center;">Thanh toán thành công!</h2>
+                <p>Cảm ơn bạn đã mua khóa học. Dưới đây là liên kết truy cập vào các tài liệu bạn đã đăng ký:</p>
+                <div style="margin: 20px 0;">
+                    ${coursesListHtml}
+                </div>
+                <p>Nếu bạn gặp bất kỳ vấn đề nào, vui lòng liên hệ với chúng tôi.</p>
+                <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+                <p style="font-size: 12px; color: #888; text-align: center;">Chúc bạn học tốt!</p>
+            </div>
+        `,
+    };
+
+    try {
+        await transporter.sendMail(mailOptions);
+        console.log(`Course links email sent to ${email}`);
+        return true;
+    } catch (error) {
+        console.error('Error sending course links email:', error);
+        return false;
+    }
+};
+

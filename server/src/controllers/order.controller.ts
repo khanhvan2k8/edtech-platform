@@ -43,6 +43,29 @@ export const createOrder = async (req: Request, res: Response) => {
     }
 };
 
+// Update order (add/remove items)
+export const updateOrder = async (req: Request, res: Response) => {
+    try {
+        const orderId = req.params.orderId as string;
+        const { courseIds } = req.body;
+        const userId = (req as any).user.userId;
+
+        if (!courseIds || courseIds.length === 0) {
+            return res.status(400).json({ message: 'Course IDs are required' });
+        }
+
+        const updatedOrder = await paymentService.updatePaymentOrder(orderId, userId, courseIds);
+
+        res.json({
+            success: true,
+            order: updatedOrder
+        });
+    } catch (error: any) {
+        console.error('Update order error:', error);
+        res.status(500).json({ message: error.message || 'Failed to update order' });
+    }
+};
+
 // Get order by ID
 export const getOrder = async (req: Request, res: Response) => {
     try {
