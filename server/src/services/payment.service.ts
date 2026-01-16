@@ -1,6 +1,7 @@
 import { PrismaClient, Order, Transaction } from '@prisma/client';
 import crypto from 'crypto';
 import { sendCourseLinks } from './email.service';
+import { googleDriveService } from './google-drive.service';
 
 const prisma = new PrismaClient();
 
@@ -237,7 +238,71 @@ export class PaymentService {
             }
         });
 
-        // 5. Send Email with Links
+        // 5. 🚀 AUTO GRANT GOOGLE DRIVE PERMISSIONS
+        let drivePermissionResults: any[] = [];
+        if (order.courseIds.length > 0 && order.user.email && googleDriveService.isReady()) {
+            try {
+                console.log(`[Auto Drive] Starting permission grant for ${order.user.email}`);
+
+                // Lấy danh sách Drive File IDs từ courses
+                const courses = await prisma.course.findMany({
+                    where: { id: { in: order.courseIds } },
+                    select: {
+                        id: true,
+                        title: true,
+                        driveFileId: true,
+                        contentUrl: true
+                    }
+                });
+
+                const coursesWithDrive = courses.filter(c => c.driveFileId);
+
+                if (coursesWithDrive.length > 0) {
+                    const fileIds = coursesWithDrive.map(c => c.driveFileId!);
+
+                    console.log(`[Auto Drive] Granting ${fileIds.length} file permissions to ${order.user.email}`);
+
+                    // Cấp quyền với retry
+                    drivePermissionResults = await googleDriveService.grantMultiplePermissions(
+                        fileIds,
+                        order.user.email,
+                        2 // Max 2 retries
+                    );
+
+                    const successCount = drivePermissionResults.filter(r => r.success).length;
+                    const failedCount = drivePermissionResults.length - successCount;
+
+                    console.log(`[Auto Drive] ✓ Success: ${successCount}, ✗ Failed: ${failedCount}`);
+
+                    // Lưu log vào database
+                    try {
+                        await prisma.drivePermissionLog.create({
+                            data: {
+                                orderId: order.id,
+                                userId: order.userId,
+                                userEmail: order.user.email,
+                                fileIds: fileIds,
+                                results: JSON.stringify(drivePermissionResults),
+                                status: failedCount === 0 ? 'SUCCESS' : (successCount > 0 ? 'PARTIAL' : 'FAILED'),
+                                createdAt: new Date()
+                            }
+                        });
+                    } catch (logErr) {
+                        console.error('[Auto Drive] Failed to create log:', logErr);
+                        // Không throw error, tiếp tục flow
+                    }
+                } else {
+                    console.log(`[Auto Drive] No courses with driveFileId found`);
+                }
+            } catch (driveError: any) {
+                console.error('[Auto Drive] ✗ Critical error:', driveError.message);
+                // Không throw - vẫn tiếp tục gửi email
+            }
+        } else if (!googleDriveService.isReady()) {
+            console.warn('[Auto Drive] Service not ready, skipping Drive permissions');
+        }
+
+        // 6. Send Email with Links
         if (order.courseIds.length > 0 && order.user.email) {
             try {
                 // Fetch course details

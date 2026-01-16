@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Hệ Thống Drive Auto</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: 0 auto; }
+        .box { border: 1px solid #ddd; padding: 20px; border-radius: 8px; margin-top: 20px; }
+        .btn { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn:hover { background: #0056b3; }
+        #result { margin-top: 15px; white-space: pre-wrap; background: #f4f4f4; padding: 10px; border-radius: 4px; display: none; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Test Hệ Thống Google Drive</h1>
+    <p>Công cụ kiểm tra xem Server Production có nhận Webhook và file google-drive-sa.json đã hoạt động chưa.</p>
+    
+    <div class="box">
+        <h3>Bước 1: Kiểm tra kết nối</h3>
+        <p>Bấm nút dưới để gửi tín hiệu "Ping" tới Server.</p>
+        <button class="btn" onclick="testPing()">📡 Gửi Test Webhook</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function testPing() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '⏳ Đang gửi tín hiệu lên Server... (Vui lòng đợi 1-2 phút nếu Server đang ngủ)...';
+            
+            try {
+                const response = await fetch('https://khoa-hoc-driver.onrender.com/api/payment/webhook', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        amount: 1000,
+                        description: "TEST_CONNECTION_DRIVE",
+                        transaction_id: "TEST_" + Date.now()
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data) {
+                    resultDiv.innerHTML = `<span class="success">✅ KẾT NỐI THÀNH CÔNG!</span>\n\nServer trả về:\n${JSON.stringify(data, null, 2)}\n\n(Lưu ý: "Order not found" là ĐÚNG vì đây là lệnh test)`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ LỖI KẾT NỐI</span>\n\nChi tiết:\n${error.message}\n\nHãy kiểm tra lại:\n1. Server Render đã chạy chưa?\n2. Đã upload file Secret chưa?`;
+            }
+        }
+    </script>
+</body>
+</html>

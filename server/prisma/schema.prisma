@@ -8,46 +8,48 @@ datasource db {
 }
 
 model User {
-  id           String              @id @default(uuid())
-  email        String              @unique
-  password     String
-  name         String?
-  role         String              @default("STUDENT")
-  isVerified   Boolean             @default(false)
-  otp          String?
-  otpExpires   DateTime?
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt
-  balance      Float               @default(0)
-  lastLogin    DateTime?
-  phoneNumber  String?
-  points       Int                 @default(0)
-  spinCount    Int                 @default(0)
-  streakCount  Int                 @default(0)
-  username     String?             @unique
-  enrollments  Enrollment[]
-  orders       Order[]
-  pointHistory PointHistory[]
-  vouchers     Voucher[]
-  withdrawals  WithdrawalRequest[]
+  id                 String                @id @default(uuid())
+  email              String                @unique
+  password           String
+  name               String?
+  role               String                @default("STUDENT")
+  isVerified         Boolean               @default(false)
+  otp                String?
+  otpExpires         DateTime?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  balance            Float                 @default(0)
+  lastLogin          DateTime?
+  phoneNumber        String?
+  points             Int                   @default(0)
+  spinCount          Int                   @default(0)
+  streakCount        Int                   @default(0)
+  username           String?               @unique
+  enrollments        Enrollment[]
+  orders             Order[]
+  pointHistory       PointHistory[]
+  vouchers           Voucher[]
+  withdrawals        WithdrawalRequest[]
+  drivePermissionLogs DrivePermissionLog[]
 }
 
 model Course {
-  id          String       @id @default(uuid())
-  title       String
-  description String
-  price       Float
-  category    String
-  thumbnail   String?
-  videoUrl    String?
-  contentUrl  String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  parentId    String?
-  parent      Course?      @relation("CourseHierarchy", fields: [parentId], references: [id])
-  children    Course[]     @relation("CourseHierarchy")
-  enrollments Enrollment[]
-  lessons     Lesson[]
+  id                 String                @id @default(uuid())
+  title              String
+  description        String
+  price              Float
+  category           String
+  thumbnail          String?
+  videoUrl           String?
+  contentUrl         String?
+  driveFileId        String?               // Google Drive File ID for auto-permission
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  parentId           String?
+  parent             Course?               @relation("CourseHierarchy", fields: [parentId], references: [id])
+  children           Course[]              @relation("CourseHierarchy")
+  enrollments        Enrollment[]
+  lessons            Lesson[]
 }
 
 model Lesson {
@@ -90,20 +92,21 @@ model CourseProgress {
 }
 
 model Order {
-  id              String       @id @default(uuid())
-  userId          String
-  courseIds       String[]
-  totalAmount     Float
-  status          String       @default("PENDING")
-  paymentMethod   String       @default("BANK_TRANSFER")
-  paymentCode     String       @unique
-  transferContent String?
-  paidAt          DateTime?
-  expiresAt       DateTime
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-  user            User         @relation(fields: [userId], references: [id])
-  transaction     Transaction?
+  id                 String               @id @default(uuid())
+  userId             String
+  courseIds          String[]
+  totalAmount        Float
+  status             String               @default("PENDING")
+  paymentMethod      String               @default("BANK_TRANSFER")
+  paymentCode        String               @unique
+  transferContent    String?
+  paidAt             DateTime?
+  expiresAt          DateTime
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  user               User                 @relation(fields: [userId], references: [id])
+  transaction        Transaction?
+  drivePermissionLogs DrivePermissionLog[]
 }
 
 model Enrollment {
@@ -158,4 +161,24 @@ model Voucher {
   expiresAt DateTime?
   createdAt DateTime  @default(now())
   user      User?     @relation(fields: [userId], references: [id])
+}
+
+// 🚀 Google Drive Auto-Permission Log
+model DrivePermissionLog {
+  id         String   @id @default(uuid())
+  orderId    String
+  userId     String
+  userEmail  String
+  fileIds    String[] // Array of Drive File IDs
+  results    String   // JSON string of grant results
+  status     String   // SUCCESS, PARTIAL, FAILED
+  createdAt  DateTime @default(now())
+  
+  order Order @relation(fields: [orderId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@index([orderId])
+  @@index([userId])
+  @@index([userEmail])
+  @@index([createdAt])
 }
