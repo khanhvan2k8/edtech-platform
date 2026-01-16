@@ -21,24 +21,27 @@ interface Product extends Course {
 }
 
 const CATEGORIES = [
-  { id: '2k8_tn', name: '2k8 Tự Nhiên' },
-  { id: '2k8_xh', name: '2k8 Xã Hội' },
-  { id: 'special_exam', name: 'Luyện thi ĐGNL' },
-  { id: 'English', name: 'Tiếng Anh & IELTS' },
+  { id: 'THPT', name: 'Ôn thi THPT (2k8)' },
+  { id: 'TSA', name: 'Đánh giá Tư duy (TSA)' },
+  { id: 'HSA', name: 'Đánh giá Năng lực (HSA)' },
+  { id: 'CASIO', name: 'Thủ thuật CASIO' },
 ];
 
 const mapCategory = (dbCat: string) => {
   const c = dbCat.toUpperCase();
-  if (['ĐÁNH GIÁ', 'ĐGNL', 'ĐGTD', 'APT', 'HSA', 'TSA', 'TƯ DUY'].some(k => c.includes(k))) return 'special_exam';
-  if (['TOÁN', 'VẬT LÍ', 'HÓA HỌC', 'SINH HỌC', 'MÔN TOÁN', 'MÔN LÝ', 'MÔN HÓA', 'MÔN SINH'].some(k => c.includes(k))) return '2k8_tn';
-  if (['VĂN', 'SỬ', 'ĐỊA', 'GDCD', 'MÔN VĂN', 'MÔN SỬ', 'MÔN ĐỊA'].some(k => c.includes(k))) return '2k8_xh';
-  if (['ANH', 'TIẾNG ANH', 'IELTS', 'TOEIC', 'MÔN NGOẠI NGỮ'].some(k => c.includes(k))) return 'English';
-  return '2k8_tn';
+  // 1. Backend đã sync chuẩn (THPT, TSA, HSA, OTHER), nhưng map thêm cho chắc
+  if (c === 'TSA' || c.includes('TSA') || c.includes('TƯ DUY')) return 'TSA';
+  if (c === 'HSA' || c.includes('HSA') || c.includes('ĐGNL') || c.includes('NĂNG LỰC')) return 'HSA';
+  if (c === 'CASIO' || c.includes('CASIO')) return 'CASIO';
+  if (c === 'THPT' || c.includes('TOÁN') || c.includes('LÝ') || c.includes('2K8')) return 'THPT';
+
+  // Default fallback
+  return 'THPT';
 };
 
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [activeCategory, setActiveCategory] = useState('2k8_tn');
+  const [activeCategory, setActiveCategory] = useState('THPT');
   const [cart, setCart] = useState<string[]>([]);
   const [purchasedPackages, setPurchasedPackages] = useState<string[]>([]);
   const [showCheckout, setShowCheckout] = useState(false);
@@ -61,7 +64,8 @@ export default function Home() {
           .filter((c: any) => !c.parentId) // Only Main Courses
           .map((c: any) => {
             const category = mapCategory(c.category);
-            const price = category === 'special_exam' ? 129000 : 39000;
+            const isSpecial = category === 'HSA' || category === 'TSA';
+            const price = isSpecial ? 129000 : 39000;
             return {
               id: c.id,
               name: c.title,
@@ -430,7 +434,7 @@ export default function Home() {
                 {/* Badges */}
                 <div className="flex justify-between items-start mb-6">
                   <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-2xl shadow-inner border border-white/5 group-hover:scale-110 transition-transform">
-                    {product.category === 'special_exam' ? '🔥' : '📚'}
+                    {product.category === 'CASIO' ? '🔢' : (product.category === 'HSA' || product.category === 'TSA') ? '🔥' : '📚'}
                   </div>
                   {cart.includes(product.id) && !isPurchased(product.id) && (
                     <div className="bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full flex items-center gap-1 shadow-lg shadow-blue-600/40 animate-in zoom-in">
@@ -479,7 +483,7 @@ export default function Home() {
               {cart.map(id => {
                 const product = products.find(p => p.id === id);
                 if (!product) return null;
-                const isSpecial = product.category === 'special_exam';
+                const isSpecial = product.category === 'HSA' || product.category === 'TSA';
                 // Calculate display price context
                 // This is just a display label, total logic is separate
                 return (
@@ -496,10 +500,10 @@ export default function Home() {
                 <div className="text-right">
                   <div className="font-black text-2xl text-blue-400">{calculateTotal().toLocaleString()}đ</div>
                   {/* Show Discount Badges */}
-                  {products.filter(p => cart.includes(p.id) && p.category === 'special_exam').length >= 3 && (
+                  {products.filter(p => cart.includes(p.id) && (p.category === 'HSA' || p.category === 'TSA')).length >= 3 && (
                     <div className="text-[10px] text-green-400 font-bold uppercase tracking-wider mt-1 animate-pulse">Combo ĐGNL 259k Active!</div>
                   )}
-                  {calculateTotal() === 199000 && products.filter(p => cart.includes(p.id) && p.category !== 'special_exam').length >= 5 && (
+                  {calculateTotal() === 199000 && products.filter(p => cart.includes(p.id) && !(p.category === 'HSA' || p.category === 'TSA')).length >= 5 && (
                     <div className="text-[10px] text-orange-400 font-bold uppercase tracking-wider mt-1 animate-pulse">Combo THPT 199k Active!</div>
                   )}
                 </div>

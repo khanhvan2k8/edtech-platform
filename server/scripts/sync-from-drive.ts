@@ -1,14 +1,6 @@
 /**
  * Script đồng bộ dữ liệu từ Google Drive Folder về Database
- * 
- * Logic:
- * 1. Lấy danh sách file trong Drive Folder
- * 2. Lấy danh sách Course trong Database
- * 3. Match theo tên (chính xác hoặc tương đối)
- * 4. Actions:
- *    - Match -> Update driveFileId
- *    - File có, DB không -> Create Course
- *    - DB có, File không -> Delete Course
+ * CÓ CHỨC NĂNG TỰ ĐỘNG PHÂN LOẠI (THPT, TSA, HSA, OTHER)
  */
 
 import { google } from 'googleapis';
@@ -37,8 +29,34 @@ function normalize(str: string): string {
         .replace(/[^a-z0-9]/g, ""); // remove special chars
 }
 
+// Helper: Phân loại khóa học dựa trên tên
+// Helper: Phân loại khóa học dựa trên tên
+function detectCategory(name: string): string {
+    const n = name.toUpperCase();
+    const normalizeN = normalize(name).toUpperCase();
+
+    // 1. Đánh giá tư duy (TSA) - Thêm DPAD, DGTD, IPCLASS
+    if (n.includes('TSA') || n.includes('TƯ DUY') || n.includes('BÁCH KHOA') || n.includes('HUST') ||
+        n.includes('DPAD') || n.includes('DGTD') || n.includes('IPCLASS') || n.includes('IP CLASS')) {
+        return 'TSA';
+    }
+
+    // 2. Đánh giá năng lực (HSA) - Quốc gia
+    if (n.includes('HSA') || n.includes('ĐGNL') || n.includes('NĂNG LỰC') || n.includes('APT') || n.includes('VNU') || normalizeN.includes('DGNL')) {
+        return 'HSA';
+    }
+
+    // 3. CASIO (Thủ thuật máy tính)
+    if (n.includes('CASIO') || normalizeN.includes('MAY TINH CAM TAY')) {
+        return 'CASIO';
+    }
+
+    // 4. Mặc định là THPT (Gom tất cả các trường hợp còn lại)
+    return 'THPT';
+}
+
 async function syncDrive() {
-    console.log('🚀 BẮT ĐẦU ĐỒNG BỘ GOOGLE DRIVE -> WEB\n');
+    console.log('🚀 BẮT ĐẦU ĐỒNG BỘ VÀ PHÂN LOẠI KHÓA HỌC (THPT, TSA, HSA)\n');
     console.log(`📂 Folder ID: ${FOLDER_ID}`);
 
     try {
@@ -69,14 +87,12 @@ async function syncDrive() {
         console.log(`   ✓ Tìm thấy ${dbCourses.length} khóa học trong DB.`);
 
         // 3. Xử lý đồng bộ
-        console.log('\n3️⃣  Bắt đầu xử lý đồng bộ...');
+        console.log('\n3️⃣  Bắt đầu xử lý đồng bộ & phân loại...');
 
-        // Track stats
         let created = 0;
         let updated = 0;
         let deleted = 0;
 
-        // Map để tracking
         const driveMap = new Map();
         driveFiles.forEach(f => driveMap.set(normalize(f.name), f));
 
@@ -87,59 +103,51 @@ async function syncDrive() {
         for (const file of driveFiles) {
             const normalizedName = normalize(file.name);
             const rawName = file.name.replace(/\.[^/.]+$/, ""); // Name without extension
+            const category = detectCategory(rawName);
 
             if (dbMap.has(normalizedName)) {
-                // MATCH -> Update
+                // MATCH -> Update Category & Drive ID
                 const course = dbMap.get(normalizedName);
-                if (course.driveFileId !== file.id) {
-                    await prisma.course.update({
-                        where: { id: course.id },
-                        data: {
-                            driveFileId: file.id,
-                            contentUrl: file.webViewLink
-                        }
-                    });
-                    console.log(`   🔄 UPDATED: ${rawName}`);
-                    updated++;
-                }
-                // Đánh dấu đã xử lý
+
+                // Luôn cập nhật lại category để đảm bảo đúng phân loại mới
+                await prisma.course.update({
+                    where: { id: course.id },
+                    data: {
+                        driveFileId: file.id,
+                        contentUrl: file.webViewLink,
+                        category: category // Cập nhật lại phân loại
+                    }
+                });
+                console.log(`   🔄 UPDATED: [${category}] ${rawName}`);
+                updated++;
                 dbMap.delete(normalizedName);
             } else {
-                // NO MATCH -> Create
+                // NO MATCH -> Create w/ Category
                 await prisma.course.create({
                     data: {
                         title: rawName,
-                        description: `Tài liệu khóa học: ${rawName}`,
-                        price: 39000, // Giá mặc định
-                        category: 'Khóa học 2026',
+                        description: `Tài liệu luyện thi: ${rawName}`,
+                        price: 39000, // Giá cũ theo yêu cầu
+                        category: category,
                         driveFileId: file.id,
                         contentUrl: file.webViewLink,
-                        thumbnail: 'https://placehold.co/600x400/png' // Placeholder image
+                        thumbnail: 'https://placehold.co/600x400/png?text=' + encodeURIComponent(category)
                     }
                 });
-                console.log(`   ➕ CREATED: ${rawName}`);
+                console.log(`   ➕ CREATED: [${category}] ${rawName}`);
                 created++;
             }
         }
 
         // B. Xử lý Courses còn thừa trong DB (Delete)
-        // Những course còn lại trong dbMap là những course không tìm thấy file tương ứng
+        // (Theo yêu cầu: Khóa nào không có trong file thì xóa bỏ)
         if (dbMap.size > 0) {
-            console.log(`\n⚠️ Phát hiện ${dbMap.size} khóa học không có file trên Drive...`);
+            console.log(`\n⚠️ Phát hiện ${dbMap.size} khóa học không còn file trên Drive...`);
 
             for (const [key, course] of dbMap) {
-                // Chỉ xóa nếu user yêu cầu "khóa nào không có thì xóa bỏ"
-                // Để an toàn, tôi sẽ backup ra file log trước khi xóa
-                // Nhưng theo lệnh "xóa bỏ", tôi sẽ xóa.
-
-                // Cần xóa ràng buộc trước (Enrollment, Lesson, etc.)
-                // Để đơn giản, tôi dùng deleteMany cho relations nếu cần, 
-                // hoặc chỉ xóa Course nếu cascade setup (Prisma thường ko default cascade)
-
                 try {
-                    // Xóa enrollments liên quan
+                    // Xóa enrollments liên quan trước
                     await prisma.enrollment.deleteMany({ where: { courseId: course.id } });
-                    // Xóa lessons
                     await prisma.lesson.deleteMany({ where: { courseId: course.id } });
 
                     // Xóa course
@@ -161,10 +169,7 @@ async function syncDrive() {
         console.log('─'.repeat(50));
 
     } catch (error: any) {
-        console.error('\n❌ LỖI LỚN:', error.message);
-        if (error.message.includes('404')) {
-            console.log('💡 Gợi ý: Kiểm tra Folder ID hoặc quyền Share của Service Account.');
-        }
+        console.error('\n❌ LỖI:', error.message);
     } finally {
         await prisma.$disconnect();
     }
