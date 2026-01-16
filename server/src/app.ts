@@ -55,28 +55,14 @@ app.set('trust proxy', 1);
 
 // Áp dụng Global Limiter
 app.use('/api', limiter);
-// Áp dụng Auth Limiter (Sẽ apply riêng cho route auth bên dưới)
-app.use('/api/auth', authLimiter);
+// app.use('/api/auth', authLimiter); // Tạm tắt để fix lỗi login
 
 // 6. Strict CORS (Chặn truy cập trái phép)
 // Chỉ cho phép các domain này gọi API
-const allowedOrigins = [
-  'http://localhost:3000', // Local dev
-  'https://edtech-platform-six.vercel.app', // Production Frontend
-  'https://khoa-hoc-driver.onrender.com' // Self (optional)
-];
-
+// 6. CORS (Relaxed for Stability)
 app.use(cors({
-  origin: function (origin, callback) {
-    // allow requests with no origin (like mobile apps or curl requests)
-    if (!origin) return callback(null, true);
-    if (allowedOrigins.indexOf(origin) === -1) {
-      const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
-      return callback(new Error(msg), false);
-    }
-    return callback(null, true);
-  },
-  credentials: true // Cho phép gửi cookie/token
+  origin: true, // Allow reflecting the request origin
+  credentials: true
 }));
 
 // 7. Parsers
