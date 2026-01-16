@@ -2,15 +2,24 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import rateLimit from 'express-rate-limit';
+import helmet from 'helmet';
+// @ts-ignore
+const hpp = require('hpp');
 
 dotenv.config();
 
 const app = express();
 
+// 1. Security Headers
+app.use(helmet());
+
+// 2. Prevent Parameter Pollution
+app.use(hpp());
+
 // Rate Limiting (Global - simple)
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 300, // Tăng lên 300 cho thoải mái
+  max: 300,
   standardHeaders: true,
   legacyHeaders: false
 });

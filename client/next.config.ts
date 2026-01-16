@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   async rewrites() {
-    const isProd = process.env.NODE_ENV === 'production';
-    const apiUrl = isProd ? 'https://khoa-hoc-driver.onrender.com' : 'http://localhost:5000';
+    // Always use production API for now (local backend not running)
+    const apiUrl = 'https://khoa-hoc-driver.onrender.com';
 
     return [
       {
