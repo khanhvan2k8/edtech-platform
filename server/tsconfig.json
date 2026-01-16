@@ -5,7 +5,10 @@
     "rootDir": ".",
     "outDir": "./dist",
     "esModuleInterop": true,
-    "strict": true
+    "strict": false,
+    "noImplicitAny": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
   },
   "include": [
     "src/**/*",

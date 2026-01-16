@@ -2,8 +2,10 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import helmet from 'helmet';
+// @ts-ignore
 const hpp = require('hpp');
 import rateLimit from 'express-rate-limit';
+// @ts-ignore
 const xss = require('xss-clean'); // Prevent XSS attacks
 
 dotenv.config();

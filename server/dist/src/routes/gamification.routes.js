@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_middleware_1 = require("../middlewares/auth.middleware");
+const gamification_controller_1 = require("../controllers/gamification.controller");
+const router = (0, express_1.Router)();
+router.get('/profile', auth_middleware_1.authenticateToken, gamification_controller_1.getGamificationProfile);
+router.post('/spin', auth_middleware_1.authenticateToken, gamification_controller_1.spinWheel);
+router.post('/withdraw', auth_middleware_1.authenticateToken, gamification_controller_1.requestWithdrawal);
+router.post('/convert', auth_middleware_1.authenticateToken, gamification_controller_1.convertPoints);
+router.post('/daily-checkin', auth_middleware_1.authenticateToken, gamification_controller_1.dailyCheckIn);
+exports.default = router;
