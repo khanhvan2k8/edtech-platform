@@ -1,72 +1,33 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import helmet from 'helmet';
-// @ts-ignore
-const hpp = require('hpp');
 import rateLimit from 'express-rate-limit';
-// @ts-ignore
-const xss = require('xss-clean'); // Prevent XSS attacks
 
 dotenv.config();
 
 const app = express();
 
-// ==========================================
-// 🛡️ SECURITY MIDDLEWARES
-// ==========================================
-
-// 1. Security Headers (Helmet)
-app.use(helmet());
-
-// 2. Prevent Parameter Pollution
-app.use(hpp());
-
-// 3. Data Sanitization against XSS
-// Làm sạch dữ liệu đầu vào (body, query, params) khỏi các mã độc JS
-app.use(xss());
-
-// 4. Rate Limiting (Global - Anti-DDoS)
-// Mỗi IP chỉ được gửi 150 requests/15 phút
+// Rate Limiting (Global - simple)
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 150,
+  max: 300, // Tăng lên 300 cho thoải mái
   standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    status: 429,
-    message: 'Quá nhiều yêu cầu từ IP này. Vui lòng thử lại sau 15 phút.'
-  }
+  legacyHeaders: false
 });
 
-// 5. Rate Limiting (Auth - Anti-Brute Force)
-// Dành riêng cho đăng nhập/đăng ký: Chỉ 20 lần thử/15 phút
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-  message: {
-    status: 429,
-    message: 'Bạn đã thử đăng nhập quá nhiều lần. Vui lòng quay lại sau 15 phút.'
-  }
-});
-
-// Quan trọng cho Render/Vercel: Trust Proxy
 app.set('trust proxy', 1);
-
-// Áp dụng Global Limiter
 app.use('/api', limiter);
-// app.use('/api/auth', authLimiter); // Tạm tắt để fix lỗi login
 
-// 6. Strict CORS (Chặn truy cập trái phép)
-// Chỉ cho phép các domain này gọi API
-// 6. CORS (Relaxed for Stability)
+// CORS (Simple for Stability)
 app.use(cors({
-  origin: true, // Allow reflecting the request origin
+  origin: true,
   credentials: true
 }));
 
-// 7. Parsers
-app.use(express.json({ limit: '10kb' })); // Limit body size to 10kb to prevent DoS
+app.use(express.json());
+
+// 5. Rate Limiting (Auth - Anti-Brute Force)
+// Routes Imports
 
 // ==========================================
 // 🚦 ROUTES
