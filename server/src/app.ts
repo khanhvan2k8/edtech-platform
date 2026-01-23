@@ -10,6 +10,8 @@ dotenv.config();
 
 const app = express();
 
+app.disable('x-powered-by');
+
 // 1. Security Headers
 app.use(helmet());
 
@@ -28,8 +30,18 @@ app.set('trust proxy', 1);
 app.use('/api', limiter);
 
 // CORS (Simple for Stability)
+const allowedOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map(o => o.trim())
+  .filter(Boolean);
+
 app.use(cors({
-  origin: true,
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.length === 0) return callback(null, true);
+    if (allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error('Not allowed by CORS'));
+  },
   credentials: true
 }));
 

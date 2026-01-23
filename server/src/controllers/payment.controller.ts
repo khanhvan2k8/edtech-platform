@@ -65,6 +65,14 @@ export const getOrderStatus = async (req: Request, res: Response) => {
  */
 export const handlePaymentWebhook = async (req: Request, res: Response) => {
     try {
+        const expectedSecret = process.env.PAYMENT_WEBHOOK_SECRET;
+        if (expectedSecret) {
+            const providedSecret = String(req.headers['x-webhook-secret'] || '');
+            if (providedSecret !== expectedSecret) {
+                return res.status(401).json({ error: 'Unauthorized' });
+            }
+        }
+
         const payload = req.body;
 
         console.log('Received Webhook:', JSON.stringify(payload));

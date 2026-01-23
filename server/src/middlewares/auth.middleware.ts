@@ -19,7 +19,31 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
         if (err) {
             return res.status(403).json({ message: 'Invalid token' });
         }
-        req.user = user;
+        const normalizedUser = user ? { ...user } : undefined;
+        if (normalizedUser) {
+            if (normalizedUser.userId && !normalizedUser.id) normalizedUser.id = normalizedUser.userId;
+            if (normalizedUser.id && !normalizedUser.userId) normalizedUser.userId = normalizedUser.id;
+        }
+        req.user = normalizedUser;
+        next();
+    });
+};
+
+export const optionalAuthenticateToken = (req: AuthRequest, _res: Response, next: NextFunction) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+
+    if (!token) {
+        return next();
+    }
+
+    jwt.verify(token, JWT_SECRET, (_err: any, user: any) => {
+        const normalizedUser = user ? { ...user } : undefined;
+        if (normalizedUser) {
+            if (normalizedUser.userId && !normalizedUser.id) normalizedUser.id = normalizedUser.userId;
+            if (normalizedUser.id && !normalizedUser.userId) normalizedUser.userId = normalizedUser.id;
+        }
+        req.user = normalizedUser;
         next();
     });
 };

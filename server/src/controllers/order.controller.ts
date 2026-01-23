@@ -70,6 +70,9 @@ export const updateOrder = async (req: Request, res: Response) => {
 export const getOrder = async (req: Request, res: Response) => {
     try {
         const orderId = req.params.orderId as string;
+        const requester = (req as any).user;
+        const requesterUserId = requester?.userId || requester?.id;
+        const requesterRole = requester?.role;
 
         const order = await prisma.order.findUnique({
             where: { id: orderId },
@@ -83,6 +86,10 @@ export const getOrder = async (req: Request, res: Response) => {
 
         if (!order) {
             return res.status(404).json({ message: 'Order not found' });
+        }
+
+        if (requesterRole !== 'ADMIN' && requesterUserId && order.userId !== requesterUserId) {
+            return res.status(403).json({ message: 'Forbidden' });
         }
 
         // Check if order is expired
@@ -105,6 +112,9 @@ export const getOrder = async (req: Request, res: Response) => {
 export const checkPayment = async (req: Request, res: Response) => {
     try {
         const orderId = req.params.orderId as string;
+        const requester = (req as any).user;
+        const requesterUserId = requester?.userId || requester?.id;
+        const requesterRole = requester?.role;
 
         const order = await prisma.order.findUnique({
             where: { id: orderId },
@@ -112,6 +122,10 @@ export const checkPayment = async (req: Request, res: Response) => {
 
         if (!order) {
             return res.status(404).json({ message: 'Order not found' });
+        }
+
+        if (requesterRole !== 'ADMIN' && (!requesterUserId || order.userId !== requesterUserId)) {
+            return res.status(403).json({ message: 'Forbidden' });
         }
 
         if (order.status === 'PAID') {
@@ -140,6 +154,14 @@ export const checkPayment = async (req: Request, res: Response) => {
 // Webhook handler for bank notifications (Casso/Sep)
 export const handleBankWebhook = async (req: Request, res: Response) => {
     try {
+        const expectedSecret = process.env.BANK_WEBHOOK_SECRET;
+        if (expectedSecret) {
+            const providedSecret = String(req.headers['x-webhook-secret'] || '');
+            if (providedSecret !== expectedSecret) {
+                return res.status(401).json({ message: 'Unauthorized' });
+            }
+        }
+
         const { amount, description, transactionDate } = req.body;
 
         // Extract payment code from description (e.g., "EDUZONE ABC123")
