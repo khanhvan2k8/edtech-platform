@@ -1,32 +1,46 @@
 "use client";
 import Link from 'next/link';
-// Deploy trigger: v1.1 - Premium Badge Update
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
-    Search, ShoppingCart, User, LogOut,
+    Search, ShoppingCart, User,
     Home, BookOpen, GraduationCap, Video,
-    FileText, Menu, X, ShoppingBag, Globe, Gift, Wallet
+    FileText, Menu, X, ShoppingBag, Globe, Gift
 } from 'lucide-react';
 
 export default function Navbar() {
     const router = useRouter();
+    const pathname = usePathname();
     const [user, setUser] = useState<{ name: string } | null>(null);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [cartCount, setCartCount] = useState(0);
 
     useEffect(() => {
         const userData = localStorage.getItem('user');
         if (userData) {
-            setUser(JSON.parse(userData));
+            setTimeout(() => setUser(JSON.parse(userData)), 0);
         }
+
+        // Read initial cart count
+        const updateCartCount = () => {
+            try {
+                const c = JSON.parse(localStorage.getItem('cart') || '[]');
+                setCartCount(Array.isArray(c) ? c.length : 0);
+            } catch { setCartCount(0); }
+        };
+        updateCartCount();
+        window.addEventListener('storage', updateCartCount);
 
         // Auto collapse sidebar on mobile
         const handleResize = () => {
-            if (window.innerWidth < 1024) setIsSidebarOpen(false);
-            else setIsSidebarOpen(true);
+            setIsSidebarOpen(window.innerWidth >= 1024);
         };
+        handleResize(); // run once initially
         window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
+        return () => {
+            window.removeEventListener('resize', handleResize);
+            window.removeEventListener('storage', updateCartCount);
+        };
     }, []);
 
     const handleLogout = () => {
@@ -65,21 +79,25 @@ export default function Navbar() {
                         Mở Sheet Học
                     </button>
 
-                    <button className="relative p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-full transition-colors">
+                    <Link href="/#shop" className="relative p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-full transition-colors block">
                         <ShoppingCart className="w-5 h-5" />
-                        <span className="absolute top-0 right-0 h-4 w-4 bg-red-600 text-white text-[10px] font-bold flex items-center justify-center rounded-full animate-pulse">0</span>
-                    </button>
+                        {cartCount > 0 && (
+                            <span className="absolute -top-0.5 -right-0.5 h-4 w-4 bg-blue-600 text-white text-[10px] font-black flex items-center justify-center rounded-full shadow-lg shadow-blue-900/50">
+                                {cartCount > 9 ? '9+' : cartCount}
+                            </span>
+                        )}
+                    </Link>
 
                     {user ? (
-                        <div className="flex items-center gap-2 cursor-pointer hover:bg-white/10 px-2 py-1 rounded-lg transition-colors" onClick={handleLogout}>
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow-lg">
-                                {user.name.charAt(0)}
+                        <div className="flex items-center gap-2 cursor-pointer hover:bg-white/10 px-2 py-1 rounded-lg transition-colors" onClick={handleLogout} title="Đăng xuất">
+                            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-violet-600 flex items-center justify-center text-white font-black text-xs shadow-lg">
+                                {user.name.charAt(0).toUpperCase()}
                             </div>
                         </div>
                     ) : (
                         <Link href="/login" className="flex items-center gap-2 text-sm font-bold text-gray-400 hover:text-white transition-colors">
                             <User className="w-4 h-4" />
-                            Đăng nhập
+                            <span className="hidden sm:inline">Đăng nhập</span>
                         </Link>
                     )}
                 </div>
@@ -106,35 +124,35 @@ export default function Navbar() {
 
                     {/* Navigation */}
                     <nav className="flex-1 overflow-y-auto px-4 py-6 space-y-2 scrollbar-thin scrollbar-thumb-gray-800">
-                        <NavItem href="/" icon={<Home size={20} />} label="TRANG CHỦ" active />
-                        <NavItem href="/courses" icon={<ShoppingBag size={20} />} label="CỬA HÀNG" />
+                        <NavItem href="/" icon={<Home size={20} />} label="TRANG CHỦ" active={pathname === '/'} />
+                        <NavItem href="/courses" icon={<ShoppingBag size={20} />} label="CỬA HÀNG" active={pathname.startsWith('/courses')} />
 
                         <div className="pt-4 pb-2">
                             <p className="px-4 text-xs font-black text-gray-600 uppercase tracking-widest">Danh mục</p>
                         </div>
 
-                        <NavItem href="/category/2k8" icon={<BookOpen size={20} />} label="ÔN THI 2K8" highlight="text-orange-500" />
-                        <NavItem href="/category/english" icon={<Globe size={20} />} label="NGOẠI NGỮ" highlight="text-blue-500" />
-                        <NavItem href="/category/student" icon={<GraduationCap size={20} />} label="SINH VIÊN" highlight="text-green-500" />
+                        <NavItem href="/category/2k8" icon={<BookOpen size={20} />} label="ÔN THI 2K8" active={pathname.startsWith('/category/2k8')} highlight="text-orange-500" />
+                        <NavItem href="/category/english" icon={<Globe size={20} />} label="NGOẠI NGỮ" active={pathname.startsWith('/category/english')} highlight="text-blue-500" />
+                        <NavItem href="/category/student" icon={<GraduationCap size={20} />} label="SINH VIÊN" active={pathname.startsWith('/category/student')} highlight="text-green-500" />
 
                         <div className="pt-4 pb-2">
                             <p className="px-4 text-xs font-black text-gray-600 uppercase tracking-widest">Học tập</p>
                         </div>
 
-                        <NavItem href="/videos" icon={<Video size={20} />} label="VIDEO BÀI GIẢNG" />
-                        <NavItem href="/guide" icon={<FileText size={20} />} label="HƯỚNG DẪN" />
+                        <NavItem href="/videos" icon={<Video size={20} />} label="VIDEO BÀI GIẢNG" active={pathname.startsWith('/videos')} />
+                        <NavItem href="/guide" icon={<FileText size={20} />} label="HƯỚNG DẪN" active={pathname.startsWith('/guide')} />
 
                         <div className="pt-4 pb-2">
                             <p className="px-4 text-xs font-black text-gray-600 uppercase tracking-widest">Tiện ích</p>
                         </div>
 
-                        <NavItem href="/rewards" icon={<Gift size={20} />} label="QUÀ TẶNG & ĐIỂM" highlight="text-red-500 animate-pulse font-black" />
+                        <NavItem href="/rewards" icon={<Gift size={20} />} label="QUÀ TẶNG & ĐIỂM" active={pathname.startsWith('/rewards')} highlight="text-red-500 animate-pulse font-black" />
                     </nav>
 
                     {/* Sidebar Footer CTA */}
-                    <div className="p-4 bg-white/5 border-t border-white/10">
-                        <Link href="/trial" className="flex items-center justify-center w-full py-3 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white rounded-xl font-bold btn-vintage uppercase text-sm shadow-lg shadow-red-900/20 transition-all hover:scale-[1.02]">
-                            <span className="mr-2">🔥</span> Học Thử Ngay
+                    <div className="p-4 bg-black/30 border-t border-white/10">
+                        <Link href="/trial" className="flex items-center justify-center w-full py-3 bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-white rounded-xl font-black text-sm shadow-lg shadow-blue-900/30 transition-all hover:scale-[1.02] hover:shadow-blue-900/50 active:scale-95">
+                            <span className="mr-2">⚡</span> Học Thử Ngay
                         </Link>
                     </div>
                 </div>
@@ -146,9 +164,9 @@ export default function Navbar() {
     );
 }
 
-function NavItem({ href, icon, label, active = false, highlight = "text-gray-400" }: any) {
+function NavItem({ href, icon, label, active = false, highlight = "text-gray-400" }: { href: string, icon: React.ReactNode, label: string, active?: boolean, highlight?: string }) {
     return (
-        <Link href={href} className={`flex items-center px-4 py-3 rounded-xl transition-all font-bold text-sm ${active ? 'bg-blue-600/10 text-blue-400 border border-blue-500/20' : 'hover:bg-white/5 text-gray-400 hover:text-white ' + highlight}`}>
+        <Link href={href} className={`group flex items-center px-4 py-3 rounded-xl transition-all font-bold text-sm ${active ? 'bg-blue-600/10 text-blue-400 border border-blue-500/20' : 'hover:bg-white/5 text-gray-400 hover:text-white ' + highlight}`}>
             <span className={`mr-3 ${active ? 'text-blue-400' : 'text-gray-600 group-hover:text-white'}`}>{icon}</span>
             {label}
         </Link>

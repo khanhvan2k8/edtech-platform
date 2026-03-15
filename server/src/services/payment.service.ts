@@ -163,7 +163,7 @@ export class PaymentService {
             return { success: false, message: 'Order not found' };
         }
 
-        if (order.status === 'SUCCESS') {
+        if (order.status === 'PAID' || order.status === 'SUCCESS') {
             console.log('[Payment Webhook] Order already completed.');
             return { success: true, message: 'Order already completed' };
         }
@@ -180,8 +180,8 @@ export class PaymentService {
             await tx.order.update({
                 where: { id: order.id },
                 data: {
-                    status: 'SUCCESS', // Fixed status enum if needed. Schema says String, defaulting to PENDING. Usually 'PAID' or 'SUCCESS'.
-                    // Code below used 'SUCCESS', consistent with previous.
+                    status: 'PAID',
+                    paidAt: new Date(),
                 },
             });
 

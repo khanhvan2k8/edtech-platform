@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import api from '../../../lib/api';
 import { Clock, CheckCircle, XCircle, AlertCircle, Copy, CheckCheck, RefreshCw } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 interface Order {
     id: string;
@@ -29,6 +30,40 @@ export default function PaymentPage() {
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [isUpdating, setIsUpdating] = useState(false);
 
+    const [courseTitleMap, setCourseTitleMap] = useState<Record<string, string>>({});
+
+    const BANK = {
+        bankName: 'MB Bank',
+        accountName: 'VAN TIEN KHANH',
+        accountNo: '0362649235',
+        vietQrPrefix: 'MB-0362649235-compact2',
+    };
+
+    useEffect(() => {
+        const fetchCourseTitles = async () => {
+            try {
+                const res = await api.get('/courses');
+                const items = Array.isArray(res.data) ? res.data : [];
+                const map: Record<string, string> = {};
+
+                for (const c of items) {
+                    if (c?.id && c?.title) map[String(c.id)] = String(c.title);
+                    if (Array.isArray(c?.children)) {
+                        for (const child of c.children) {
+                            if (child?.id && child?.title) map[String(child.id)] = String(child.title);
+                        }
+                    }
+                }
+
+                setCourseTitleMap(map);
+            } catch {
+                // Non-blocking: if it fails, we fallback to showing IDs
+            }
+        };
+
+        fetchCourseTitles();
+    }, []);
+
     // Fetch order details
     useEffect(() => {
         const fetchOrder = async () => {
@@ -44,7 +79,7 @@ export default function PaymentPage() {
                 }
             } catch (error) {
                 console.error('Failed to fetch order:', error);
-                alert('Không tìm thấy đơn hàng');
+                toast.error('Không tìm thấy đơn hàng');
                 router.push('/');
             } finally {
                 setLoading(false);
@@ -123,7 +158,7 @@ export default function PaymentPage() {
         if (selectedIds.includes(id)) {
             // Prevent deselecting the last item
             if (selectedIds.length === 1) {
-                alert("Bạn phải chọn ít nhất một khóa học!");
+                toast.error('Bạn phải chọn ít nhất một khóa học!');
                 return;
             }
             setSelectedIds(selectedIds.filter(i => i !== id));
@@ -158,11 +193,11 @@ export default function PaymentPage() {
                     ...updatedOrder,
                     transferContent: updatedOrder.paymentCode
                 });
-                alert("Cập nhật đơn hàng thành công! Vui lòng quét lại mã QR mới.");
+                toast.success('Cập nhật đơn hàng thành công! Vui lòng quét lại mã QR mới.');
             }
         } catch (error) {
             console.error("Update failed", error);
-            alert("Cập nhật thất bại, vui lòng thử lại.");
+            toast.error('Cập nhật thất bại, vui lòng thử lại.');
         } finally {
             setIsUpdating(false);
         }
@@ -215,12 +250,12 @@ export default function PaymentPage() {
                     <div className="grid md:grid-cols-2 gap-8">
 
                         {/* Left: QR Code */}
-                        <div className="bg-white/5 backdrop-blur-xl rounded-[32px] border border-white/10 p-8 shadow-2xl">
+                        <div className="ui-card backdrop-blur-xl rounded-[32px] p-8 shadow-2xl">
                             <h2 className="text-2xl font-bold text-white mb-6 text-center uppercase tracking-wide">Quét Mã QR</h2>
 
                             <div className="bg-white p-4 rounded-2xl border-2 border-blue-500 mb-6 relative shadow-[0_0_30px_rgba(37,99,235,0.2)]">
                                 <Image
-                                    src={`https://img.vietqr.io/image/MB-99910022008-compact.png?amount=${order.totalAmount}&addInfo=${encodeURIComponent(order.transferContent)}&accountName=VAN%20TIEN%20KHANH`}
+                                    src={`https://img.vietqr.io/image/${BANK.vietQrPrefix}.png?amount=${order.totalAmount}&addInfo=${encodeURIComponent(order.transferContent)}&accountName=${encodeURIComponent(BANK.accountName)}`}
                                     alt="QR MB Bank"
                                     width={400}
                                     height={400}
@@ -233,11 +268,11 @@ export default function PaymentPage() {
                             </div>
 
                             <div className="text-center space-y-2">
-                                <p className="text-sm font-medium text-gray-400">Ngân hàng MB Bank</p>
-                                <p className="text-xl font-black text-blue-400 uppercase tracking-wide">VAN TIEN KHANH</p>
+                                <p className="text-sm font-medium text-gray-400">Ngân hàng {BANK.bankName}</p>
+                                <p className="text-xl font-black text-blue-400 uppercase tracking-wide">{BANK.accountName}</p>
                                 <div className="flex items-center justify-center gap-3">
-                                    <p className="text-lg font-bold text-white tracking-widest bg-white/10 px-3 py-1 rounded-lg">99910022008</p>
-                                    <button onClick={() => copyToClipboard('99910022008')} className="text-blue-400 hover:text-white transition-colors bg-blue-500/10 p-2 rounded-lg hover:bg-blue-500">
+                                    <p className="text-lg font-bold text-white tracking-widest bg-white/10 px-3 py-1 rounded-lg">{BANK.accountNo}</p>
+                                    <button onClick={() => copyToClipboard(BANK.accountNo)} className="text-blue-400 hover:text-white transition-colors bg-blue-500/10 p-2 rounded-lg hover:bg-blue-500">
                                         <Copy size={16} />
                                     </button>
                                 </div>
@@ -248,17 +283,23 @@ export default function PaymentPage() {
                         <div className="space-y-6">
 
                             {/* Amount - MEGA SIZE */}
-                            <div className="bg-white/5 backdrop-blur-xl rounded-[32px] border border-white/10 p-8 text-center shadow-lg relative overflow-hidden group">
+                            <div className="ui-card backdrop-blur-xl rounded-[32px] p-8 text-center shadow-lg relative overflow-hidden group">
                                 <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/10 rounded-full blur-[50px] group-hover:bg-red-500/20 transition-all"></div>
                                 <h3 className="text-sm font-bold text-gray-400 mb-2 uppercase tracking-widest">Số tiền cần chuyển</h3>
                                 <div className="text-5xl md:text-6xl font-black text-red-500 tracking-tighter drop-shadow-lg flex flex-col items-center">
                                     {order.totalAmount.toLocaleString()}đ
                                     {hasChanges && (
-                                        <span className="text-sm text-gray-400 line-through mt-2">{calculateNewTotal().toLocaleString()}đ (Mới)</span>
+                                        <span className="text-sm text-gray-400 mt-2">Dự kiến sau cập nhật: {calculateNewTotal().toLocaleString()}đ</span>
                                     )}
                                 </div>
                                 <p className="text-red-400 text-xs font-bold mt-2 uppercase tracking-wide">(Vui lòng chuyển chính xác)</p>
                             </div>
+
+                            {hasChanges && order.status === 'PENDING' && (
+                                <div className="bg-blue-600/10 border border-blue-500/30 rounded-[24px] p-4 text-sm text-gray-200">
+                                    QR hiện tại đang theo <strong className="text-white">đơn cũ</strong>. Nếu bạn muốn áp dụng lựa chọn mới, hãy bấm <strong className="text-white">"Cập nhật đơn hàng"</strong> để lấy QR mới.
+                                </div>
+                            )}
 
                             {/* Transfer Content */}
                             <div className="bg-white/5 backdrop-blur-xl rounded-[32px] border border-white/10 p-6">
@@ -307,13 +348,13 @@ export default function PaymentPage() {
 
                 {/* Course List & Selection */}
                 {order && (
-                    <div className="mt-8 bg-white/5 border border-white/10 rounded-[32px] p-8 backdrop-blur-xl">
+                    <div className="mt-8 ui-card rounded-[32px] p-8 backdrop-blur-xl">
                         <div className="flex items-center justify-between mb-6 border-b border-white/10 pb-4">
                             <h3 className="text-lg font-bold text-white uppercase tracking-wide">Khóa học trong đơn hàng</h3>
                             {hasChanges && (
                                 <button
                                     onClick={handleUpdateOrder}
-                                    className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-lg flex items-center gap-2 transition-all hover:scale-105"
+                                    className="ui-btn ui-btn-primary text-white px-4 py-2 rounded-lg font-bold text-sm shadow-lg flex items-center gap-2 transition-all hover:scale-105"
                                 >
                                     <RefreshCw size={16} className={isUpdating ? "animate-spin" : ""} /> Cập nhật đơn hàng
                                 </button>
@@ -340,7 +381,7 @@ export default function PaymentPage() {
                                     `}>
                                             {selectedIds.includes(courseId) && <CheckCheck size={14} className="text-white" />}
                                         </div>
-                                        <span className="font-bold text-gray-200">{courseId}</span>
+                                        <span className="font-bold text-gray-200">{courseTitleMap[courseId] || courseId}</span>
                                     </div>
 
                                     {selectedIds.includes(courseId) && (

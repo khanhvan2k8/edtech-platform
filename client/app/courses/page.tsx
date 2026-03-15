@@ -39,8 +39,18 @@ export default function Courses() {
     const [categoryFilter, setCategoryFilter] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const [expandedCourseId, setExpandedCourseId] = useState<string | null>(null);
+    const [snowCount, setSnowCount] = useState(0);
 
     useEffect(() => {
+        const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const updateSnow = () => {
+            if (mq.matches) return setSnowCount(0);
+            setSnowCount(window.innerWidth < 768 ? 40 : 100);
+        };
+        updateSnow();
+        mq.addEventListener('change', updateSnow);
+        window.addEventListener('resize', updateSnow);
+
         const fetchData = async () => {
             setIsLoading(true);
             try {
@@ -73,6 +83,11 @@ export default function Courses() {
             }
         };
         fetchData();
+
+        return () => {
+            mq.removeEventListener('change', updateSnow);
+            window.removeEventListener('resize', updateSnow);
+        };
     }, []);
 
     // Group courses by Category (Subject)
@@ -119,7 +134,7 @@ export default function Courses() {
 
             {/* SNOWFALL EFFECT */}
             <Snowfall
-                snowflakeCount={100}
+                snowflakeCount={snowCount}
                 style={{
                     position: 'fixed',
                     width: '100vw',

@@ -18,6 +18,7 @@ export default function VideoPlayer({ src, onProgress, onEnded, initialTime = 0 
     const [isMuted, setIsMuted] = useState(false);
     const [playbackRate, setPlaybackRate] = useState(1);
     const [showControls, setShowControls] = useState(true);
+    const [currentTime, setCurrentTime] = useState(0);
     const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
@@ -43,6 +44,7 @@ export default function VideoPlayer({ src, onProgress, onEnded, initialTime = 0 
             const total = videoRef.current.duration;
             const percentage = (current / total) * 100;
             setProgress(percentage);
+            setCurrentTime(current);
 
             if (onProgress) {
                 onProgress({
@@ -189,7 +191,7 @@ export default function VideoPlayer({ src, onProgress, onEnded, initialTime = 0 
                             </div>
 
                             <div className="text-sm font-medium tabular-nums">
-                                {formatTime(videoRef.current?.currentTime || 0)} / {formatTime(duration)}
+                                {formatTime(currentTime)} / {formatTime(duration)}
                             </div>
                         </div>
 

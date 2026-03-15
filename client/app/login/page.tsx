@@ -33,51 +33,51 @@ function LoginForm() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-900 via-blue-800 to-blue-600 py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-2xl">
+        <div className="min-h-screen flex items-center justify-center bg-[#050505] py-12 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-md w-full space-y-8 ui-card p-8">
                 <div>
-                    <h2 className="mt-2 text-center text-4xl font-black text-gray-900">
+                    <h2 className="mt-2 text-center text-4xl font-black text-white">
                         EduZone
                     </h2>
-                    <p className="mt-2 text-center text-2xl font-bold text-blue-600">
+                    <p className="mt-2 text-center text-2xl font-bold text-blue-400">
                         Đăng Nhập
                     </p>
-                    <p className="mt-2 text-center text-sm text-gray-500">
+                    <p className="mt-2 text-center text-sm text-gray-400">
                         Chào mừng trở lại! Đăng nhập để tiếp tục
                     </p>
                 </div>
 
                 {isExpired && (
-                    <div className="bg-yellow-50 border-2 border-yellow-300 text-yellow-800 px-4 py-3 rounded-lg text-center text-sm font-medium animate-pulse">
+                    <div className="bg-yellow-500/10 border border-yellow-500/30 text-yellow-300 px-4 py-3 rounded-lg text-center text-sm font-medium">
                         🔒 Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!
                     </div>
                 )}
 
                 <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
                     {error && (
-                        <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-center text-sm font-medium animate-shake">
+                        <div className="bg-red-500/10 border border-red-500/30 text-red-300 px-4 py-3 rounded-lg text-center text-sm font-medium animate-shake">
                             ⚠️ {error}
                         </div>
                     )}
 
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1">Email đăng nhập</label>
+                            <label className="block text-sm font-bold text-gray-300 mb-1">Email đăng nhập</label>
                             <input
                                 type="email"
                                 required
-                                className="appearance-none rounded-xl relative block w-full px-4 py-3 border-2 border-gray-200 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-0 focus:border-blue-500 font-medium transition-colors"
+                                className="appearance-none rounded-xl relative block w-full px-4 py-3 ui-input font-medium transition-colors"
                                 placeholder="email@example.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu</label>
+                            <label className="block text-sm font-bold text-gray-300 mb-1">Mật khẩu</label>
                             <input
                                 type="password"
                                 required
-                                className="appearance-none rounded-xl relative block w-full px-4 py-3 border-2 border-gray-200 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-0 focus:border-blue-500 font-medium transition-colors"
+                                className="appearance-none rounded-xl relative block w-full px-4 py-3 ui-input font-medium transition-colors"
                                 placeholder="Nhập mật khẩu của bạn"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
@@ -89,7 +89,7 @@ function LoginForm() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="group relative w-full flex justify-center py-4 px-4 border border-transparent text-base font-black uppercase tracking-wider rounded-xl text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+                            className="ui-btn ui-btn-primary group relative w-full flex justify-center py-4 px-4 border border-transparent text-base font-black uppercase tracking-wider focus:outline-none"
                         >
                             {loading ? (
                                 <span className="flex items-center gap-2">
@@ -101,8 +101,8 @@ function LoginForm() {
                     </div>
 
                     <div className="text-center mt-6">
-                        <Link href="/register" className="text-sm font-bold text-gray-600 hover:text-blue-600 transition-colors">
-                            Chưa có tài khoản? <span className="text-blue-600 underline decoration-2 underline-offset-2">Đăng ký miễn phí</span>
+                        <Link href="/register" className="text-sm font-bold text-gray-400 hover:text-white transition-colors">
+                            Chưa có tài khoản? <span className="text-blue-400 underline decoration-2 underline-offset-2">Đăng ký miễn phí</span>
                         </Link>
                     </div>
                 </form>

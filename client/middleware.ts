@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
     // Lấy mã quốc gia từ header của Vercel (chỉ hoạt động khi deploy lên Vercel)
-    const country = (request as any).geo?.country || 'VN'; // Mặc định là VN nếu chạy localhost
+    const country = (request as NextRequest & { geo?: { country?: string } }).geo?.country || 'VN'; // Mặc định là VN nếu chạy localhost
 
     // Danh sách các quốc gia được phép (VN = Vietnam)
     const allowedCountries = ['VN'];

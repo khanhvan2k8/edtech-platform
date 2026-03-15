@@ -260,7 +260,7 @@ export const requestWithdrawal = async (req: Request, res: Response) => {
 
         const user = await prisma.user.findUnique({
             where: { id: userId },
-            include: { orders: { where: { status: 'PAID' } } }
+            include: { orders: { where: { status: { in: ['PAID', 'SUCCESS'] } } } }
         });
 
         if (!user) return res.status(404).json({ message: 'User not found' });

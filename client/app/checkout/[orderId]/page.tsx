@@ -38,6 +38,11 @@ export default function Checkout() {
 
     useEffect(() => {
         if (!orderId) return;
+        router.replace(`/payment/${orderId}`);
+    }, [orderId, router]);
+
+    useEffect(() => {
+        if (!orderId) return;
 
         const fetchOrder = async () => {
             try {

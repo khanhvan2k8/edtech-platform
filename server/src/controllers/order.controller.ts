@@ -128,7 +128,7 @@ export const checkPayment = async (req: Request, res: Response) => {
             return res.status(403).json({ message: 'Forbidden' });
         }
 
-        if (order.status === 'PAID') {
+        if (order.status === 'PAID' || order.status === 'SUCCESS') {
             return res.json({ message: 'Order already paid', order });
         }
 
